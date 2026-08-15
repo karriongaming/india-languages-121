@@ -1,14 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>India's 121 Languages by Mother-Tongue Speakers</title>
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
 
-  <meta name="description" content="Interactive visualization of India's 121 languages by mother-tongue speakers based on Census of India 2011 data.">
+  <title>
+    India's 121 Languages by Mother-Tongue Speakers
+  </title>
+
+  <meta
+    name="description"
+    content="Interactive visualization of 121 language records in India by reported mother-tongue speakers, based primarily on Census of India 2011 data."
+  >
 
   <style>
+
     html,
     body {
       margin: 0;
@@ -19,708 +31,1561 @@
     body {
       min-height: 100vh;
     }
+
   </style>
+
 </head>
+
 
 <body>
 
-  <div id="india121-languages"></div>
 
-  <script>
-  (function () {
-
-    const root = document.getElementById("india121-languages");
-
-    if (!root) return;
-
-    /* ============================================================
-       DATA
-    ============================================================ */
-
-    const DATA = [
-
-      ["Assamese",15311351,1,"Indo-Aryan","Assam"],
-      ["Bengali",97237669,1,"Indo-Aryan","West Bengal, Tripura, Assam"],
-      ["Bodo",1482929,1,"Tibeto-Burmese","Assam"],
-      ["Dogri",2596767,1,"Indo-Aryan","Jammu & Kashmir"],
-      ["Gujarati",55492554,1,"Indo-Aryan","Gujarat, Dadra & Nagar Haveli, Daman & Diu"],
-      ["Hindi",528347193,1,"Indo-Aryan","Uttar Pradesh, Bihar, Rajasthan, Madhya Pradesh, Haryana, Himachal Pradesh, Jharkhand, Chhattisgarh, Uttarakhand, Delhi"],
-      ["Kannada",43706512,1,"Dravidian","Karnataka, Maharashtra, Andhra Pradesh, Telangana"],
-      ["Kashmiri",6797587,1,"Indo-Aryan","Jammu & Kashmir"],
-      ["Konkani",2256502,1,"Indo-Aryan","Goa, Karnataka, Maharashtra, Kerala"],
-      ["Maithili",13583464,1,"Indo-Aryan","Bihar, Jharkhand"],
-      ["Malayalam",34838819,1,"Dravidian","Kerala, Lakshadweep"],
-      ["Manipuri",1761079,1,"Tibeto-Burmese","Manipur, Assam, Tripura"],
-      ["Marathi",83026680,1,"Indo-Aryan","Maharashtra, Goa, Karnataka, Madhya Pradesh"],
-      ["Nepali",2926168,1,"Indo-Aryan","West Bengal, Sikkim, Assam, Uttarakhand"],
-      ["Odia",37521324,1,"Indo-Aryan","Odisha, Jharkhand, Chhattisgarh, West Bengal"],
-      ["Punjabi",33124726,1,"Indo-Aryan","Punjab, Haryana, Delhi, Rajasthan, Jammu & Kashmir"],
-      ["Sanskrit",24821,1,"Indo-Aryan","Uttarakhand, Himachal Pradesh, Uttar Pradesh, Maharashtra"],
-      ["Santali",7368192,1,"Austro-Asiatic","Jharkhand, West Bengal, Odisha, Bihar"],
-      ["Sindhi",2772264,1,"Indo-Aryan","Maharashtra, Rajasthan, Gujarat, Madhya Pradesh"],
-      ["Tamil",69026881,1,"Dravidian","Tamil Nadu, Puducherry, Kerala, Karnataka"],
-      ["Telugu",81127740,1,"Dravidian","Andhra Pradesh, Telangana, Karnataka, Tamil Nadu"],
-      ["Urdu",50772631,1,"Indo-Aryan","Uttar Pradesh, Bihar, Telangana, Karnataka, Maharashtra, West Bengal, Delhi"],
-
-      ["Adi",248834,0,"Tibeto-Burmese","Arunachal Pradesh"],
-      ["Afghani/Kabuli/Pashto",21677,0,"Iranian","Jammu & Kashmir, Delhi, Maharashtra"],
-      ["Anal",27217,0,"Tibeto-Burmese","Manipur"],
-      ["Angami",152796,0,"Tibeto-Burmese","Nagaland, Manipur"],
-      ["Ao",260008,0,"Tibeto-Burmese","Nagaland"],
-      ["Arabic/Arbi",54947,0,"Semito-Hamitic","Kerala, Maharashtra, Karnataka, Tamil Nadu"],
-      ["Balti",13774,0,"Tibeto-Burmese","Jammu & Kashmir"],
-      ["Bhili/Bhilodi",10413637,0,"Indo-Aryan","Gujarat, Rajasthan, Madhya Pradesh, Maharashtra"],
-      ["Bhotia",229954,0,"Tibeto-Burmese","Uttarakhand, Sikkim, Himachal Pradesh"],
-      ["Bhumij",27506,0,"Austro-Asiatic","Jharkhand, West Bengal, Odisha"],
-      ["Bishnupuriya",79646,0,"Indo-Aryan","Assam, Manipur, Tripura"],
-      ["Chakhesang",19846,0,"Tibeto-Burmese","Nagaland"],
-      ["Chakru/Chokri",91216,0,"Tibeto-Burmese","Nagaland"],
-      ["Chang",66852,0,"Tibeto-Burmese","Nagaland"],
-      ["Coorgi/Kodagu",113857,0,"Dravidian","Karnataka, Kerala"],
-      ["Deori",32376,0,"Tibeto-Burmese","Assam, Arunachal Pradesh"],
-      ["Dimasa",137184,0,"Tibeto-Burmese","Assam, Nagaland"],
-      ["English",259678,0,"Germanic","Across India; major urban centres"],
-      ["Gadaba",40976,0,"Austro-Asiatic","Odisha, Andhra Pradesh"],
-      ["Gangte",16542,0,"Tibeto-Burmese","Manipur"],
-      ["Garo",1145323,0,"Tibeto-Burmese","Meghalaya, Assam"],
-      ["Gondi",2984453,0,"Dravidian","Madhya Pradesh, Maharashtra, Chhattisgarh, Telangana, Andhra Pradesh, Odisha"],
-      ["Halabi",766297,0,"Indo-Aryan","Chhattisgarh, Odisha, Maharashtra"],
-      ["Halam",38915,0,"Tibeto-Burmese","Tripura, Mizoram"],
-      ["Hmar",98988,0,"Tibeto-Burmese","Manipur, Mizoram, Assam"],
-      ["Ho",1421418,0,"Austro-Asiatic","Jharkhand, Odisha, West Bengal"],
-      ["Jatapu",20028,0,"Dravidian","Andhra Pradesh, Odisha"],
-      ["Juang",30378,0,"Austro-Asiatic","Odisha"],
-      ["Kabui",122931,0,"Tibeto-Burmese","Manipur, Assam, Nagaland"],
-      ["Karbi/Mikir",528503,0,"Tibeto-Burmese","Assam, Nagaland"],
-      ["Khandeshi",1860236,0,"Indo-Aryan","Maharashtra, Madhya Pradesh, Gujarat"],
-      ["Kharia",297614,0,"Austro-Asiatic","Jharkhand, Odisha, West Bengal"],
-      ["Khasi",1431344,0,"Austro-Asiatic","Meghalaya, Assam"],
-      ["Khezha",41625,0,"Tibeto-Burmese","Nagaland"],
-      ["Khiemnungan",61983,0,"Tibeto-Burmese","Nagaland"],
-      ["Khond/Kondh",155548,0,"Dravidian","Odisha, Andhra Pradesh, Telangana"],
-      ["Kinnauri",83561,0,"Tibeto-Burmese","Himachal Pradesh"],
-      ["Kisan",206100,0,"Dravidian","Odisha, Jharkhand, Chhattisgarh"],
-      ["Koch",36434,0,"Tibeto-Burmese","Assam, West Bengal, Meghalaya"],
-      ["Koda/Kora",47268,0,"Austro-Asiatic","West Bengal, Jharkhand, Odisha"],
-      ["Kolami",128451,0,"Dravidian","Maharashtra, Telangana"],
-      ["Kom",15108,0,"Tibeto-Burmese","Manipur"],
-      ["Konda",60699,0,"Dravidian","Andhra Pradesh, Odisha"],
-      ["Konyak",244477,0,"Tibeto-Burmese","Nagaland, Arunachal Pradesh"],
-      ["Korku",727133,0,"Austro-Asiatic","Madhya Pradesh, Maharashtra"],
-      ["Korwa",28453,0,"Austro-Asiatic","Jharkhand, Chhattisgarh"],
-      ["Koya",407423,0,"Dravidian","Telangana, Andhra Pradesh, Chhattisgarh, Odisha"],
-      ["Kui",941488,0,"Dravidian","Odisha"],
-      ["Kuki",83968,0,"Tibeto-Burmese","Manipur, Mizoram, Assam"],
-      ["Kurukh/Oraon",1988350,0,"Dravidian","Jharkhand, Chhattisgarh, Odisha, West Bengal"],
-      ["Ladakhi",14952,0,"Tibeto-Burmese","Ladakh"],
-      ["Lahauli",11574,0,"Tibeto-Burmese","Himachal Pradesh"],
-      ["Lahnda",108791,0,"Indo-Aryan","Punjab, Jammu & Kashmir"],
-      ["Lakher",42429,0,"Tibeto-Burmese","Mizoram"],
-      ["Lalung",33921,0,"Tibeto-Burmese","Assam, Meghalaya"],
-      ["Lepcha",47331,0,"Tibeto-Burmese","Sikkim, West Bengal"],
-      ["Liangmei",49811,0,"Tibeto-Burmese","Manipur, Nagaland, Assam"],
-      ["Limbu",40835,0,"Tibeto-Burmese","Sikkim, West Bengal"],
-      ["Lotha",179467,0,"Tibeto-Burmese","Nagaland"],
-      ["Lushai/Mizo",830846,0,"Tibeto-Burmese","Mizoram, Manipur"],
-      ["Malto",234991,0,"Dravidian","Jharkhand, West Bengal, Bihar"],
-      ["Mao",240205,0,"Tibeto-Burmese","Manipur, Nagaland"],
-      ["Maram",32460,0,"Tibeto-Burmese","Manipur"],
-      ["Maring",25814,0,"Tibeto-Burmese","Manipur"],
-      ["Miri/Mishing",629954,0,"Tibeto-Burmese","Assam, Arunachal Pradesh"],
-      ["Mishmi",44100,0,"Tibeto-Burmese","Arunachal Pradesh"],
-      ["Mogh",36665,0,"Tibeto-Burmese","Tripura"],
-      ["Monpa",13703,0,"Tibeto-Burmese","Arunachal Pradesh"],
-      ["Munda",505922,0,"Austro-Asiatic","Jharkhand, Odisha, West Bengal"],
-      ["Mundari",1128228,0,"Austro-Asiatic","Jharkhand, Odisha, West Bengal"],
-      ["Nicobarese",29099,0,"Austro-Asiatic","Andaman & Nicobar Islands"],
-      ["Nissi/Dafla",406532,0,"Tibeto-Burmese","Arunachal Pradesh, Assam"],
-      ["Nocte",30839,0,"Tibeto-Burmese","Arunachal Pradesh"],
-      ["Paite",79507,0,"Tibeto-Burmese","Manipur, Mizoram"],
-      ["Parji",52349,0,"Dravidian","Chhattisgarh, Odisha"],
-      ["Pawi",28639,0,"Tibeto-Burmese","Mizoram"],
-      ["Phom",54416,0,"Tibeto-Burmese","Nagaland"],
-      ["Pochury",21654,0,"Tibeto-Burmese","Nagaland"],
-      ["Rabha",139986,0,"Tibeto-Burmese","Assam, West Bengal, Meghalaya"],
-      ["Rai",15644,0,"Tibeto-Burmese","West Bengal, Sikkim"],
-      ["Rengma",65328,0,"Tibeto-Burmese","Nagaland, Assam"],
-      ["Sangtam",76000,0,"Tibeto-Burmese","Nagaland"],
-      ["Savara",409549,0,"Austro-Asiatic","Odisha, Andhra Pradesh"],
-      ["Sema",10802,0,"Tibeto-Burmese","Nagaland"],
-      ["Sherpa",16012,0,"Tibeto-Burmese","Sikkim, West Bengal"],
-      ["Shina",32247,0,"Indo-Aryan","Jammu & Kashmir, Ladakh"],
-      ["Tamang",20154,0,"Tibeto-Burmese","Sikkim, West Bengal"],
-      ["Tangkhul",187276,0,"Tibeto-Burmese","Manipur, Nagaland"],
-      ["Tangsa",38624,0,"Tibeto-Burmese","Arunachal Pradesh, Assam"],
-      ["Thado",229340,0,"Tibeto-Burmese","Manipur, Assam"],
-      ["Tibetan",182685,0,"Tibeto-Burmese","Ladakh, Himachal Pradesh, Sikkim, Arunachal Pradesh"],
-      ["Tripuri",1011294,0,"Tibeto-Burmese","Tripura"],
-      ["Tulu",1846427,0,"Dravidian","Karnataka, Kerala"],
-      ["Vaiphei",42748,0,"Tibeto-Burmese","Manipur, Mizoram"],
-      ["Wancho",59154,0,"Tibeto-Burmese","Arunachal Pradesh"],
-      ["Yimchungre",83259,0,"Tibeto-Burmese","Nagaland"],
-      ["Zeliang",63529,0,"Tibeto-Burmese","Nagaland, Manipur"],
-      ["Zemi",50925,0,"Tibeto-Burmese","Nagaland, Manipur"],
-      ["Zou",26545,0,"Tibeto-Burmese","Manipur, Mizoram"]
-
-    ].map(d => ({
-      language: d[0],
-      speakers: d[1],
-      scheduled: !!d[2],
-      family: d[3],
-      areas: d[4]
-    }));
+<div id="india121-languages"></div>
 
 
-    /* ============================================================
-       VALIDATION
-    ============================================================ */
+<script>
 
-    if (DATA.length !== 121) {
-      throw new Error("Expected exactly 121 language records.");
-    }
+(function () {
 
-    if (
-      DATA.some(d =>
-        !d.language ||
-        typeof d.speakers !== "number" ||
-        typeof d.scheduled !== "boolean" ||
-        !d.family ||
-        !d.areas
-      )
-    ) {
-      throw new Error("One or more language records are incomplete.");
-    }
+  const root =
+    document.getElementById(
+      "india121-languages"
+    );
 
-    if (DATA.filter(d => d.scheduled).length !== 22) {
-      throw new Error("Expected exactly 22 Scheduled Languages.");
-    }
+  if (!root) return;
 
 
-    /* ============================================================
-       UI
-    ============================================================ */
+  /* ============================================================
+     DATA
+  ============================================================ */
 
-    root.innerHTML = `
+  const DATA = [
 
-      <style>
+    ["Assamese",15311351,1,"Indo-Aryan","Assam"],
+    ["Bengali",97237669,1,"Indo-Aryan","West Bengal, Tripura, Assam"],
+    ["Bodo",1482929,1,"Tibeto-Burmese","Assam"],
+    ["Dogri",2596767,1,"Indo-Aryan","Jammu & Kashmir"],
+    ["Gujarati",55492554,1,"Indo-Aryan","Gujarat, Dadra & Nagar Haveli, Daman & Diu"],
+    ["Hindi",528347193,1,"Indo-Aryan","Uttar Pradesh, Bihar, Rajasthan, Madhya Pradesh, Haryana, Himachal Pradesh, Jharkhand, Chhattisgarh, Uttarakhand, Delhi"],
+    ["Kannada",43706512,1,"Dravidian","Karnataka, Maharashtra, Andhra Pradesh, Telangana"],
+    ["Kashmiri",6797587,1,"Indo-Aryan","Jammu & Kashmir"],
+    ["Konkani",2256502,1,"Indo-Aryan","Goa, Karnataka, Maharashtra, Kerala"],
+    ["Maithili",13583464,1,"Indo-Aryan","Bihar, Jharkhand"],
+    ["Malayalam",34838819,1,"Dravidian","Kerala, Lakshadweep"],
+    ["Manipuri",1761079,1,"Tibeto-Burmese","Manipur, Assam, Tripura"],
+    ["Marathi",83026680,1,"Indo-Aryan","Maharashtra, Goa, Karnataka, Madhya Pradesh"],
+    ["Nepali",2926168,1,"Indo-Aryan","West Bengal, Sikkim, Assam, Uttarakhand"],
+    ["Odia",37521324,1,"Indo-Aryan","Odisha, Jharkhand, Chhattisgarh, West Bengal"],
+    ["Punjabi",33124726,1,"Indo-Aryan","Punjab, Haryana, Delhi, Rajasthan, Jammu & Kashmir"],
+    ["Sanskrit",24821,1,"Indo-Aryan","Uttarakhand, Himachal Pradesh, Uttar Pradesh, Maharashtra"],
+    ["Santali",7368192,1,"Austro-Asiatic","Jharkhand, West Bengal, Odisha, Bihar"],
+    ["Sindhi",2772264,1,"Indo-Aryan","Maharashtra, Rajasthan, Gujarat, Madhya Pradesh"],
+    ["Tamil",69026881,1,"Dravidian","Tamil Nadu, Puducherry, Kerala, Karnataka"],
+    ["Telugu",81127740,1,"Dravidian","Andhra Pradesh, Telangana, Karnataka, Tamil Nadu"],
+    ["Urdu",50772631,1,"Indo-Aryan","Uttar Pradesh, Bihar, Telangana, Karnataka, Maharashtra, West Bengal, Delhi"],
 
-        #india121-languages,
-        #india121-languages * {
-          box-sizing: border-box;
-        }
+    ["Adi",248834,0,"Tibeto-Burmese","Arunachal Pradesh"],
+    ["Afghani/Kabuli/Pashto",21677,0,"Iranian","Jammu & Kashmir, Delhi, Maharashtra"],
+    ["Anal",27217,0,"Tibeto-Burmese","Manipur"],
+    ["Angami",152796,0,"Tibeto-Burmese","Nagaland, Manipur"],
+    ["Ao",260008,0,"Tibeto-Burmese","Nagaland"],
+    ["Arabic/Arbi",54947,0,"Semito-Hamitic","Kerala, Maharashtra, Karnataka, Tamil Nadu"],
+    ["Balti",13774,0,"Tibeto-Burmese","Jammu & Kashmir"],
+    ["Bhili/Bhilodi",10413637,0,"Indo-Aryan","Gujarat, Rajasthan, Madhya Pradesh, Maharashtra"],
+    ["Bhotia",229954,0,"Tibeto-Burmese","Uttarakhand, Sikkim, Himachal Pradesh"],
+    ["Bhumij",27506,0,"Austro-Asiatic","Jharkhand, West Bengal, Odisha"],
+    ["Bishnupuriya",79646,0,"Indo-Aryan","Assam, Manipur, Tripura"],
+    ["Chakhesang",19846,0,"Tibeto-Burmese","Nagaland"],
+    ["Chakru/Chokri",91216,0,"Tibeto-Burmese","Nagaland"],
+    ["Chang",66852,0,"Tibeto-Burmese","Nagaland"],
+    ["Coorgi/Kodagu",113857,0,"Dravidian","Karnataka, Kerala"],
+    ["Deori",32376,0,"Tibeto-Burmese","Assam, Arunachal Pradesh"],
+    ["Dimasa",137184,0,"Tibeto-Burmese","Assam, Nagaland"],
+    ["English",259678,0,"Germanic","Across India; major urban centres"],
+    ["Gadaba",40976,0,"Austro-Asiatic","Odisha, Andhra Pradesh"],
+    ["Gangte",16542,0,"Tibeto-Burmese","Manipur"],
+    ["Garo",1145323,0,"Tibeto-Burmese","Meghalaya, Assam"],
+    ["Gondi",2984453,0,"Dravidian","Madhya Pradesh, Maharashtra, Chhattisgarh, Telangana, Andhra Pradesh, Odisha"],
+    ["Halabi",766297,0,"Indo-Aryan","Chhattisgarh, Odisha, Maharashtra"],
+    ["Halam",38915,0,"Tibeto-Burmese","Tripura, Mizoram"],
+    ["Hmar",98988,0,"Tibeto-Burmese","Manipur, Mizoram, Assam"],
+    ["Ho",1421418,0,"Austro-Asiatic","Jharkhand, Odisha, West Bengal"],
+    ["Jatapu",20028,0,"Dravidian","Andhra Pradesh, Odisha"],
+    ["Juang",30378,0,"Austro-Asiatic","Odisha"],
+    ["Kabui",122931,0,"Tibeto-Burmese","Manipur, Assam, Nagaland"],
+    ["Karbi/Mikir",528503,0,"Tibeto-Burmese","Assam, Nagaland"],
+    ["Khandeshi",1860236,0,"Indo-Aryan","Maharashtra, Madhya Pradesh, Gujarat"],
+    ["Kharia",297614,0,"Austro-Asiatic","Jharkhand, Odisha, West Bengal"],
+    ["Khasi",1431344,0,"Austro-Asiatic","Meghalaya, Assam"],
+    ["Khezha",41625,0,"Tibeto-Burmese","Nagaland"],
+    ["Khiemnungan",61983,0,"Tibeto-Burmese","Nagaland"],
+    ["Khond/Kondh",155548,0,"Dravidian","Odisha, Andhra Pradesh, Telangana"],
+    ["Kinnauri",83561,0,"Tibeto-Burmese","Himachal Pradesh"],
+    ["Kisan",206100,0,"Dravidian","Odisha, Jharkhand, Chhattisgarh"],
+    ["Koch",36434,0,"Tibeto-Burmese","Assam, West Bengal, Meghalaya"],
+    ["Koda/Kora",47268,0,"Austro-Asiatic","West Bengal, Jharkhand, Odisha"],
+    ["Kolami",128451,0,"Dravidian","Maharashtra, Telangana"],
+    ["Kom",15108,0,"Tibeto-Burmese","Manipur"],
+    ["Konda",60699,0,"Dravidian","Andhra Pradesh, Odisha"],
+    ["Konyak",244477,0,"Tibeto-Burmese","Nagaland, Arunachal Pradesh"],
+    ["Korku",727133,0,"Austro-Asiatic","Madhya Pradesh, Maharashtra"],
+    ["Korwa",28453,0,"Austro-Asiatic","Jharkhand, Chhattisgarh"],
+    ["Koya",407423,0,"Dravidian","Telangana, Andhra Pradesh, Chhattisgarh, Odisha"],
+    ["Kui",941488,0,"Dravidian","Odisha"],
+    ["Kuki",83968,0,"Tibeto-Burmese","Manipur, Mizoram, Assam"],
+    ["Kurukh/Oraon",1988350,0,"Dravidian","Jharkhand, Chhattisgarh, Odisha, West Bengal"],
+    ["Ladakhi",14952,0,"Tibeto-Burmese","Ladakh"],
+    ["Lahauli",11574,0,"Tibeto-Burmese","Himachal Pradesh"],
+    ["Lahnda",108791,0,"Indo-Aryan","Punjab, Jammu & Kashmir"],
+    ["Lakher",42429,0,"Tibeto-Burmese","Mizoram"],
+    ["Lalung",33921,0,"Tibeto-Burmese","Assam, Meghalaya"],
+    ["Lepcha",47331,0,"Tibeto-Burmese","Sikkim, West Bengal"],
+    ["Liangmei",49811,0,"Tibeto-Burmese","Manipur, Nagaland, Assam"],
+    ["Limbu",40835,0,"Tibeto-Burmese","Sikkim, West Bengal"],
+    ["Lotha",179467,0,"Tibeto-Burmese","Nagaland"],
+    ["Lushai/Mizo",830846,0,"Tibeto-Burmese","Mizoram, Manipur"],
+    ["Malto",234991,0,"Dravidian","Jharkhand, West Bengal, Bihar"],
+    ["Mao",240205,0,"Tibeto-Burmese","Manipur, Nagaland"],
+    ["Maram",32460,0,"Tibeto-Burmese","Manipur"],
+    ["Maring",25814,0,"Tibeto-Burmese","Manipur"],
+    ["Miri/Mishing",629954,0,"Tibeto-Burmese","Assam, Arunachal Pradesh"],
+    ["Mishmi",44100,0,"Tibeto-Burmese","Arunachal Pradesh"],
+    ["Mogh",36665,0,"Tibeto-Burmese","Tripura"],
+    ["Monpa",13703,0,"Tibeto-Burmese","Arunachal Pradesh"],
+    ["Munda",505922,0,"Austro-Asiatic","Jharkhand, Odisha, West Bengal"],
+    ["Mundari",1128228,0,"Austro-Asiatic","Jharkhand, Odisha, West Bengal"],
+    ["Nicobarese",29099,0,"Austro-Asiatic","Andaman & Nicobar Islands"],
+    ["Nissi/Dafla",406532,0,"Tibeto-Burmese","Arunachal Pradesh, Assam"],
+    ["Nocte",30839,0,"Tibeto-Burmese","Arunachal Pradesh"],
+    ["Paite",79507,0,"Tibeto-Burmese","Manipur, Mizoram"],
+    ["Parji",52349,0,"Dravidian","Chhattisgarh, Odisha"],
+    ["Pawi",28639,0,"Tibeto-Burmese","Mizoram"],
+    ["Phom",54416,0,"Tibeto-Burmese","Nagaland"],
+    ["Pochury",21654,0,"Tibeto-Burmese","Nagaland"],
+    ["Rabha",139986,0,"Tibeto-Burmese","Assam, West Bengal, Meghalaya"],
+    ["Rai",15644,0,"Tibeto-Burmese","West Bengal, Sikkim"],
+    ["Rengma",65328,0,"Tibeto-Burmese","Nagaland, Assam"],
+    ["Sangtam",76000,0,"Tibeto-Burmese","Nagaland"],
+    ["Savara",409549,0,"Austro-Asiatic","Odisha, Andhra Pradesh"],
+    ["Sema",10802,0,"Tibeto-Burmese","Nagaland"],
+    ["Sherpa",16012,0,"Tibeto-Burmese","Sikkim, West Bengal"],
+    ["Shina",32247,0,"Indo-Aryan","Jammu & Kashmir, Ladakh"],
+    ["Tamang",20154,0,"Tibeto-Burmese","Sikkim, West Bengal"],
+    ["Tangkhul",187276,0,"Tibeto-Burmese","Manipur, Nagaland"],
+    ["Tangsa",38624,0,"Tibeto-Burmese","Arunachal Pradesh, Assam"],
+    ["Thado",229340,0,"Tibeto-Burmese","Manipur, Assam"],
+    ["Tibetan",182685,0,"Tibeto-Burmese","Ladakh, Himachal Pradesh, Sikkim, Arunachal Pradesh"],
+    ["Tripuri",1011294,0,"Tibeto-Burmese","Tripura"],
+    ["Tulu",1846427,0,"Dravidian","Karnataka, Kerala"],
+    ["Vaiphei",42748,0,"Tibeto-Burmese","Manipur, Mizoram"],
+    ["Wancho",59154,0,"Tibeto-Burmese","Arunachal Pradesh"],
+    ["Yimchungre",83259,0,"Tibeto-Burmese","Nagaland"],
+    ["Zeliang",63529,0,"Tibeto-Burmese","Nagaland, Manipur"],
+    ["Zemi",50925,0,"Tibeto-Burmese","Nagaland, Manipur"],
+    ["Zou",26545,0,"Tibeto-Burmese","Manipur, Mizoram"]
 
-        #india121-languages {
-          width: 100%;
-          font-family: Inter, Arial, Helvetica, sans-serif;
-          color: #28242f;
-        }
+  ].map(d => ({
 
-        .i121-wrap {
-          max-width: 1200px;
-          margin: auto;
-          padding: 20px 12px 30px;
-        }
+    language: d[0],
+    speakers: d[1],
+    scheduled: !!d[2],
+    family: d[3],
+    areas: d[4]
 
-        .i121-header {
-          text-align: center;
-          margin-bottom: 20px;
-        }
+  }));
 
-        .i121-title {
-          margin: 0;
-          font-size: clamp(28px, 4vw, 48px);
-          line-height: 1.08;
-          letter-spacing: -1.6px;
-          font-weight: 800;
-        }
 
-        .i121-subtitle {
-          max-width: 760px;
-          margin: 12px auto 18px;
-          color: #746e7e;
-          font-size: 14px;
-          line-height: 1.55;
-        }
+  /* ============================================================
+     VALIDATION
+  ============================================================ */
 
-        .i121-controls {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: 8px;
-        }
+  if (DATA.length !== 121) {
 
-        .i121-filter {
-          border: 1px solid #ddd7e8;
-          background: #fff;
-          color: #625c6e;
-          border-radius: 999px;
-          padding: 9px 17px;
-          font-size: 13px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: .2s;
-        }
+    throw new Error(
+      "Expected exactly 121 language records."
+    );
 
-        .i121-filter:hover {
-          border-color: #7042c3;
-          color: #7042c3;
-        }
+  }
 
-        .i121-filter.active {
-          background: #5e35b1;
-          color: #fff;
-          border-color: #5e35b1;
-          box-shadow: 0 5px 15px rgba(94,53,177,.2);
-        }
 
-        .i121-search {
-          width: min(300px,90%);
-          height: 42px;
-          display: block;
-          margin: 13px auto 18px;
-          border: 1px solid #ddd7e8;
-          border-radius: 999px;
-          padding: 0 17px;
-          outline: none;
-          font-size: 13px;
-          background: #fff;
-        }
+  if (
+    DATA.some(d =>
+      !d.language ||
+      typeof d.speakers !== "number" ||
+      typeof d.scheduled !== "boolean" ||
+      !d.family ||
+      !d.areas
+    )
+  ) {
 
-        .i121-search:focus {
-          border-color: #7042c3;
-          box-shadow: 0 0 0 4px rgba(112,66,195,.08);
-        }
+    throw new Error(
+      "One or more language records are incomplete."
+    );
+
+  }
+
+
+  if (
+    DATA.filter(
+      d => d.scheduled
+    ).length !== 22
+  ) {
+
+    throw new Error(
+      "Expected exactly 22 Scheduled Languages."
+    );
+
+  }
+
+
+  /* ============================================================
+     UI
+  ============================================================ */
+
+  root.innerHTML = `
+
+    <style>
+
+      #india121-languages,
+      #india121-languages * {
+        box-sizing:border-box;
+      }
+
+
+      #india121-languages {
+
+        width:100%;
+
+        font-family:
+          Inter,
+          Arial,
+          Helvetica,
+          sans-serif;
+
+        color:#28242f;
+
+      }
+
+
+      .i121-wrap {
+
+        max-width:1200px;
+
+        margin:auto;
+
+        padding:
+          20px
+          12px
+          30px;
+
+      }
+
+
+      .i121-header {
+
+        text-align:center;
+
+        margin-bottom:20px;
+
+      }
+
+
+      .i121-title {
+
+        margin:0;
+
+        font-size:
+          clamp(
+            28px,
+            4vw,
+            48px
+          );
+
+        line-height:1.08;
+
+        letter-spacing:-1.6px;
+
+        font-weight:800;
+
+      }
+
+
+      .i121-subtitle {
+
+        max-width:760px;
+
+        margin:
+          12px
+          auto
+          18px;
+
+        color:#746e7e;
+
+        font-size:14px;
+
+        line-height:1.55;
+
+      }
+
+
+      .i121-controls {
+
+        display:flex;
+
+        justify-content:center;
+
+        align-items:center;
+
+        flex-wrap:wrap;
+
+        gap:8px;
+
+      }
+
+
+      .i121-filter {
+
+        border:
+          1px solid
+          #ddd7e8;
+
+        background:#fff;
+
+        color:#625c6e;
+
+        border-radius:999px;
+
+        padding:
+          9px
+          17px;
+
+        font-size:13px;
+
+        font-weight:700;
+
+        cursor:pointer;
+
+        transition:.2s;
+
+      }
+
+
+      .i121-filter:hover {
+
+        border-color:#7042c3;
+
+        color:#7042c3;
+
+      }
+
+
+      .i121-filter.active {
+
+        background:#5e35b1;
+
+        color:#fff;
+
+        border-color:#5e35b1;
+
+        box-shadow:
+          0
+          5px
+          15px
+          rgba(
+            94,
+            53,
+            177,
+            .2
+          );
+
+      }
+
+
+      .i121-search {
+
+        width:
+          min(
+            300px,
+            90%
+          );
+
+        height:42px;
+
+        display:block;
+
+        margin:
+          13px
+          auto
+          18px;
+
+        border:
+          1px solid
+          #ddd7e8;
+
+        border-radius:999px;
+
+        padding:
+          0
+          17px;
+
+        outline:none;
+
+        font-size:13px;
+
+        background:#fff;
+
+      }
+
+
+      .i121-search:focus {
+
+        border-color:#7042c3;
+
+        box-shadow:
+          0
+          0
+          0
+          4px
+          rgba(
+            112,
+            66,
+            195,
+            .08
+          );
+
+      }
+
+
+      .i121-chart {
+
+        position:relative;
+
+        width:100%;
+
+        height:700px;
+
+        overflow:hidden;
+
+        border-radius:24px;
+
+        border:
+          1px solid
+          #e4dfea;
+
+        background:
+
+          radial-gradient(
+            circle at 50% 45%,
+            rgba(
+              224,
+              210,
+              249,
+              .55
+            ),
+            rgba(
+              246,
+              242,
+              251,
+              .5
+            ) 35%,
+            #fbfafc 78%
+          );
+
+        box-shadow:
+          0
+          18px
+          55px
+          rgba(
+            49,
+            33,
+            73,
+            .08
+          );
+
+      }
+
+
+      .i121-bubble-hit {
+
+        position:absolute;
+
+        padding:0;
+
+        margin:0;
+
+        border:0;
+
+        background:none;
+
+        border-radius:50%;
+
+        transform:
+          translate(
+            -50%,
+            -50%
+          );
+
+        cursor:pointer;
+
+        z-index:2;
+
+        touch-action:manipulation;
+
+      }
+
+
+      .i121-bubble {
+
+        width:100%;
+
+        height:100%;
+
+        border-radius:50%;
+
+        display:flex;
+
+        align-items:center;
+
+        justify-content:center;
+
+        text-align:center;
+
+        border:
+          1.5px solid
+          rgba(
+            255,
+            255,
+            255,
+            .9
+          );
+
+        box-shadow:
+
+          0
+          5px
+          12px
+          rgba(
+            48,
+            30,
+            80,
+            .13
+          ),
+
+          inset
+          0
+          1px
+          0
+          rgba(
+            255,
+            255,
+            255,
+            .5
+          );
+
+        transition:
+
+          transform
+          .16s
+          ease,
+
+          box-shadow
+          .16s
+          ease;
+
+      }
+
+
+      .i121-scheduled {
+
+        background:
+          linear-gradient(
+            145deg,
+            #7545c7,
+            #4e2b94
+          );
+
+      }
+
+
+      .i121-unscheduled {
+
+        background:
+          linear-gradient(
+            145deg,
+            #d9c9f1,
+            #bda5e3
+          );
+
+      }
+
+
+      .i121-bubble-hit:hover
+      .i121-bubble,
+
+      .i121-bubble-hit.selected
+      .i121-bubble {
+
+        transform:scale(1.13);
+
+        box-shadow:
+
+          0
+          10px
+          24px
+          rgba(
+            62,
+            36,
+            105,
+            .27
+          ),
+
+          0
+          0
+          0
+          3px
+          #fff,
+
+          0
+          0
+          0
+          5px
+          rgba(
+            99,
+            56,
+            175,
+            .3
+          );
+
+      }
+
+
+      .i121-label {
+
+        color:#fff;
+
+        padding:3px;
+
+        font-size:10px;
+
+        line-height:1.08;
+
+        font-weight:800;
+
+        text-shadow:
+          0
+          1px
+          3px
+          rgba(
+            0,
+            0,
+            0,
+            .25
+          );
+
+        pointer-events:none;
+
+      }
+
+
+      .i121-unscheduled
+      .i121-label {
+
+        color:#38294d;
+
+        text-shadow:none;
+
+      }
+
+
+      .i121-card {
+
+        position:absolute;
+
+        z-index:100;
+
+        width:310px;
+
+        max-width:
+          calc(
+            100% - 20px
+          );
+
+        padding:18px;
+
+        border-radius:17px;
+
+        color:#fff;
+
+        background:
+          rgba(
+            29,
+            25,
+            38,
+            .97
+          );
+
+        box-shadow:
+          0
+          20px
+          50px
+          rgba(
+            30,
+            20,
+            45,
+            .32
+          );
+
+        border:
+          1px solid
+          rgba(
+            255,
+            255,
+            255,
+            .1
+          );
+
+        opacity:0;
+
+        pointer-events:none;
+
+        transform:
+          translateY(5px)
+          scale(.98);
+
+        transition:.15s ease;
+
+      }
+
+
+      .i121-card.show {
+
+        opacity:1;
+
+        pointer-events:auto;
+
+        transform:
+          translateY(0)
+          scale(1);
+
+      }
+
+
+      .i121-name {
+
+        font-size:20px;
+
+        line-height:1.15;
+
+        font-weight:800;
+
+        margin-bottom:6px;
+
+      }
+
+
+      .i121-speakers {
+
+        color:#d9c8ff;
+
+        font-size:14px;
+
+        font-weight:800;
+
+      }
+
+
+      .i121-share {
+
+        color:#c8c1d0;
+
+        font-size:11px;
+
+        margin-top:3px;
+
+        margin-bottom:12px;
+
+      }
+
+
+      .i121-row {
+
+        border-top:
+          1px solid
+          rgba(
+            255,
+            255,
+            255,
+            .09
+          );
+
+        padding:
+          9px
+          0
+          2px;
+
+      }
+
+
+      .i121-label-small {
+
+        display:block;
+
+        color:#aaa2b5;
+
+        text-transform:uppercase;
+
+        letter-spacing:1px;
+
+        font-size:9px;
+
+        font-weight:800;
+
+        margin-bottom:3px;
+
+      }
+
+
+      .i121-value {
+
+        color:#f8f5fa;
+
+        font-size:12px;
+
+        line-height:1.45;
+
+      }
+
+
+      .i121-status {
+
+        display:inline-block;
+
+        padding:
+          4px
+          8px;
+
+        border-radius:999px;
+
+        font-size:10px;
+
+        font-weight:800;
+
+      }
+
+
+      .i121-status.s {
+
+        background:
+          rgba(
+            116,
+            68,
+            198,
+            .32
+          );
+
+        color:#e8dcff;
+
+      }
+
+
+      .i121-status.u {
+
+        background:
+          rgba(
+            205,
+            188,
+            227,
+            .18
+          );
+
+        color:#eee8f5;
+
+      }
+
+
+      .i121-count {
+
+        position:absolute;
+
+        bottom:14px;
+
+        left:16px;
+
+        z-index:4;
+
+        font-size:10px;
+
+        color:#817a89;
+
+        background:
+          rgba(
+            255,
+            255,
+            255,
+            .72
+          );
+
+        border:
+          1px solid
+          #e1dce7;
+
+        padding:
+          6px
+          9px;
+
+        border-radius:999px;
+
+      }
+
+
+      .i121-legend {
+
+        display:flex;
+
+        justify-content:center;
+
+        gap:22px;
+
+        margin:
+          15px
+          0
+          8px;
+
+        font-size:12px;
+
+        font-weight:700;
+
+        color:#686270;
+
+      }
+
+
+      .i121-dot {
+
+        display:inline-block;
+
+        width:10px;
+
+        height:10px;
+
+        border-radius:50%;
+
+        margin-right:6px;
+
+        vertical-align:-1px;
+
+      }
+
+
+      .i121-dot.s {
+
+        background:#6035b0;
+
+      }
+
+
+      .i121-dot.u {
+
+        background:#c8afe8;
+
+      }
+
+
+      .i121-source {
+
+        max-width:780px;
+
+        margin:auto;
+
+        text-align:center;
+
+        color:#918b98;
+
+        font-size:10px;
+
+        line-height:1.55;
+
+      }
+
+
+      /* ========================================================
+         INFORMATION PILLS
+      ======================================================== */
+
+      .i121-info-section {
+
+        max-width:900px;
+
+        margin:
+          32px
+          auto
+          20px;
+
+        padding:
+          0
+          16px;
+
+      }
+
+
+      .i121-info-buttons {
+
+        display:flex;
+
+        justify-content:center;
+
+        flex-wrap:wrap;
+
+        gap:10px;
+
+        margin-bottom:14px;
+
+      }
+
+
+      .i121-info-button {
+
+        border:
+          1px solid
+          #ddd7e8;
+
+        background:#fff;
+
+        color:#5e35b1;
+
+        border-radius:999px;
+
+        padding:
+          10px
+          18px;
+
+        font-size:13px;
+
+        font-weight:700;
+
+        cursor:pointer;
+
+        transition:
+          .2s ease;
+
+      }
+
+
+      .i121-info-button:hover {
+
+        border-color:#7042c3;
+
+        color:#7042c3;
+
+      }
+
+
+      .i121-info-button.active {
+
+        background:#5e35b1;
+
+        color:#fff;
+
+        border-color:#5e35b1;
+
+        box-shadow:
+          0
+          5px
+          15px
+          rgba(
+            94,
+            53,
+            177,
+            .18
+          );
+
+      }
+
+
+      .i121-info-panel {
+
+        display:none;
+
+        background:#faf8fd;
+
+        border:
+          1px solid
+          #e4dfea;
+
+        border-radius:16px;
+
+        padding:20px;
+
+        margin-bottom:10px;
+
+        color:#5f5968;
+
+        font-size:13px;
+
+        line-height:1.65;
+
+      }
+
+
+      .i121-info-panel.show {
+
+        display:block;
+
+      }
+
+
+      .i121-info-panel strong {
+
+        color:#28242f;
+
+      }
+
+
+      @media(max-width:760px) {
 
         .i121-chart {
-          position: relative;
-          width: 100%;
-          height: 700px;
-          overflow: hidden;
-          border-radius: 24px;
-          border: 1px solid #e4dfea;
-          background:
-            radial-gradient(
-              circle at 50% 45%,
-              rgba(224,210,249,.55),
-              rgba(246,242,251,.5) 35%,
-              #fbfafc 78%
-            );
-          box-shadow: 0 18px 55px rgba(49,33,73,.08);
+
+          height:820px;
+
+          border-radius:20px;
+
         }
 
-        .i121-bubble-hit {
-          position: absolute;
-          padding: 0;
-          margin: 0;
-          border: 0;
-          background: none;
-          border-radius: 50%;
-          transform: translate(-50%,-50%);
-          cursor: pointer;
-          z-index: 2;
-          touch-action: manipulation;
+
+        .i121-title {
+
+          letter-spacing:-1px;
+
         }
 
-        .i121-bubble {
-          width: 100%;
-          height: 100%;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          text-align: center;
-          border: 1.5px solid rgba(255,255,255,.9);
-
-          box-shadow:
-            0 5px 12px rgba(48,30,80,.13),
-            inset 0 1px 0 rgba(255,255,255,.5);
-
-          transition:
-            transform .16s ease,
-            box-shadow .16s ease,
-            opacity .16s ease;
-        }
-
-        .i121-scheduled {
-          background: linear-gradient(145deg,#7545c7,#4e2b94);
-        }
-
-        .i121-unscheduled {
-          background: linear-gradient(145deg,#d9c9f1,#bda5e3);
-        }
-
-        .i121-bubble-hit:hover .i121-bubble,
-        .i121-bubble-hit.selected .i121-bubble {
-          transform: scale(1.13);
-
-          box-shadow:
-            0 10px 24px rgba(62,36,105,.27),
-            0 0 0 3px #fff,
-            0 0 0 5px rgba(99,56,175,.3);
-        }
 
         .i121-label {
-          color: #fff;
-          padding: 3px;
-          font-size: 10px;
-          line-height: 1.08;
-          font-weight: 800;
-          text-shadow: 0 1px 3px rgba(0,0,0,.25);
-          pointer-events: none;
-        }
 
-        .i121-unscheduled .i121-label {
-          color: #38294d;
-          text-shadow: none;
-        }
-
-        .i121-card {
-          position: absolute;
-          z-index: 100;
-          width: 310px;
-          max-width: calc(100% - 20px);
-          padding: 18px;
-          border-radius: 17px;
-          color: #fff;
-          background: rgba(29,25,38,.97);
-          box-shadow: 0 20px 50px rgba(30,20,45,.32);
-          border: 1px solid rgba(255,255,255,.1);
-          opacity: 0;
-          pointer-events: none;
-          transform: translateY(5px) scale(.98);
-          transition: .15s ease;
-        }
-
-        .i121-card.show {
-          opacity: 1;
-          pointer-events: auto;
-          transform: translateY(0) scale(1);
-        }
-
-        .i121-name {
-          font-size: 20px;
-          line-height: 1.15;
-          font-weight: 800;
-          margin-bottom: 6px;
-        }
-
-        .i121-speakers {
-          color: #d9c8ff;
-          font-size: 14px;
-          font-weight: 800;
-        }
-
-        .i121-share {
-          color: #c8c1d0;
-          font-size: 11px;
-          margin-top: 3px;
-          margin-bottom: 12px;
-        }
-
-        .i121-row {
-          border-top: 1px solid rgba(255,255,255,.09);
-          padding: 9px 0 2px;
-        }
-
-        .i121-label-small {
-          display: block;
-          color: #aaa2b5;
-          text-transform: uppercase;
-          letter-spacing: 1px;
-          font-size: 9px;
-          font-weight: 800;
-          margin-bottom: 3px;
-        }
-
-        .i121-value {
-          color: #f8f5fa;
-          font-size: 12px;
-          line-height: 1.45;
-        }
-
-        .i121-status {
-          display: inline-block;
-          padding: 4px 8px;
-          border-radius: 999px;
-          font-size: 10px;
-          font-weight: 800;
-        }
-
-        .i121-status.s {
-          background: rgba(116,68,198,.32);
-          color: #e8dcff;
-        }
-
-        .i121-status.u {
-          background: rgba(205,188,227,.18);
-          color: #eee8f5;
-        }
-
-        .i121-count {
-          position: absolute;
-          bottom: 14px;
-          left: 16px;
-          z-index: 4;
-          font-size: 10px;
-          color: #817a89;
-          background: rgba(255,255,255,.72);
-          border: 1px solid #e1dce7;
-          padding: 6px 9px;
-          border-radius: 999px;
-        }
-
-        .i121-legend {
-          display: flex;
-          justify-content: center;
-          gap: 22px;
-          margin: 15px 0 8px;
-          font-size: 12px;
-          font-weight: 700;
-          color: #686270;
-        }
-
-        .i121-dot {
-          display: inline-block;
-          width: 10px;
-          height: 10px;
-          border-radius: 50%;
-          margin-right: 6px;
-          vertical-align: -1px;
-        }
-
-        .i121-dot.s {
-          background: #6035b0;
-        }
-
-        .i121-dot.u {
-          background: #c8afe8;
-        }
-
-        .i121-source {
-          max-width: 780px;
-          margin: auto;
-          text-align: center;
-          color: #918b98;
-          font-size: 10px;
-          line-height: 1.55;
-        }
-
-        @media(max-width:760px) {
-
-          .i121-chart {
-            height: 820px;
-            border-radius: 20px;
-          }
-
-          .i121-title {
-            letter-spacing: -1px;
-          }
-
-          .i121-label {
-            font-size: 8px;
-          }
+          font-size:8px;
 
         }
 
-        @media(max-width:480px) {
+      }
 
-          .i121-chart {
-            height: 900px;
-          }
 
-          .i121-wrap {
-            padding-left: 8px;
-            padding-right: 8px;
-          }
+      @media(max-width:480px) {
+
+        .i121-chart {
+
+          height:900px;
 
         }
 
-      </style>
+
+        .i121-wrap {
+
+          padding-left:8px;
+
+          padding-right:8px;
+
+        }
 
 
-      <div class="i121-wrap">
+        .i121-info-button {
 
-        <div class="i121-header">
+          width:100%;
 
-          <h1 class="i121-title">
-            India’s 121 Languages by Mother-Tongue Speakers
-          </h1>
+          max-width:360px;
 
-          <div class="i121-subtitle">
-            Census of India 2011 • Each bubble represents a language.
-            Bubble size reflects the number of mother-tongue speakers.
-          </div>
+        }
 
-          <div class="i121-controls">
+      }
 
-            <button
-              class="i121-filter active"
-              data-filter="all">
-              All 121
-            </button>
+    </style>
 
-            <button
-              class="i121-filter"
-              data-filter="scheduled">
-              Scheduled
-            </button>
 
-            <button
-              class="i121-filter"
-              data-filter="unscheduled">
-              Unscheduled
-            </button>
+    <div class="i121-wrap">
 
-          </div>
+
+      <div class="i121-header">
+
+
+        <h1 class="i121-title">
+
+          India’s 121 Languages by
+          Mother-Tongue Speakers
+
+        </h1>
+
+
+        <div class="i121-subtitle">
+
+          Census of India 2011 • Each bubble
+          represents a language. Bubble size
+          reflects the number of reported
+          mother-tongue speakers.
 
         </div>
 
 
-        <input
-          class="i121-search"
-          type="search"
-          placeholder="Search a language..."
-          aria-label="Search a language"
-        >
+        <div class="i121-controls">
 
 
-        <div class="i121-chart">
+          <button
+            class="i121-filter active"
+            data-filter="all"
+          >
+            All 121
+          </button>
 
-          <div class="i121-count"></div>
 
-          <div class="i121-card"></div>
-
-        </div>
-
-
-        <div class="i121-legend">
-
-          <span>
-            <span class="i121-dot s"></span>
+          <button
+            class="i121-filter"
+            data-filter="scheduled"
+          >
             Scheduled
-          </span>
+          </button>
 
-          <span>
-            <span class="i121-dot u"></span>
+
+          <button
+            class="i121-filter"
+            data-filter="unscheduled"
+          >
             Unscheduled
-          </span>
+          </button>
+
 
         </div>
 
-
-        <div class="i121-source">
-
-          Source: Census of India 2011.
-          Speaker figures represent reported mother tongues.
-          Geographic information indicates principal areas of use
-          and is not an exclusive distribution.
-
-        </div>
 
       </div>
 
-    `;
+
+      <input
+        class="i121-search"
+        type="search"
+        placeholder="Search a language..."
+        aria-label="Search a language"
+      >
 
 
-    /* ============================================================
-       REFERENCES
-    ============================================================ */
+      <div class="i121-chart">
 
-    const chart =
-      root.querySelector(".i121-chart");
+        <div class="i121-count"></div>
 
-    const card =
-      root.querySelector(".i121-card");
+        <div class="i121-card"></div>
 
-    const search =
-      root.querySelector(".i121-search");
-
-    const count =
-      root.querySelector(".i121-count");
-
-    const filters =
-      root.querySelectorAll(".i121-filter");
+      </div>
 
 
-    let filter = "all";
+      <div class="i121-legend">
 
-    let active = null;
+        <span>
 
-    let bubbles = [];
+          <span class="i121-dot s"></span>
+
+          Scheduled
+
+        </span>
 
 
-    const population = 1210854977;
+        <span>
+
+          <span class="i121-dot u"></span>
+
+          Unscheduled
+
+        </span>
+
+      </div>
 
 
-    const minLog =
-      Math.log10(
-        Math.min(
-          ...DATA.map(d => d.speakers)
+      <div class="i121-source">
+
+        Source: Census of India 2011.
+        Speaker figures represent reported
+        mother tongues. Geographic information
+        indicates principal areas of use and is
+        not an exclusive distribution.
+
+      </div>
+
+
+    </div>
+
+
+    <!-- ==========================================================
+         INFORMATION SECTION
+    =========================================================== -->
+
+    <section class="i121-info-section">
+
+
+      <div class="i121-info-buttons">
+
+
+        <button
+          type="button"
+          class="i121-info-button"
+          data-info="scheduled"
+        >
+          What are Scheduled and
+          Unscheduled Languages?
+        </button>
+
+
+        <button
+          type="button"
+          class="i121-info-button"
+          data-info="source"
+        >
+          What is the source of this data?
+        </button>
+
+
+      </div>
+
+
+      <div
+        id="i121-info-scheduled"
+        class="i121-info-panel"
+      >
+
+        <strong>
+          Scheduled Languages
+        </strong>
+
+        are the 22 languages included in
+        the <strong>Eighth Schedule of the
+        Constitution of India</strong>.
+        These languages have constitutional
+        recognition under India's language
+        framework.
+
+
+        <br><br>
+
+
+        <strong>
+          Unscheduled Languages
+        </strong>
+
+        are languages or mother tongues
+        reported in the Census that are not
+        included in the Eighth Schedule.
+
+
+        <br><br>
+
+
+        The term
+        <strong>“unscheduled”</strong>
+        does not mean that a language is
+        unofficial, unimportant, or without
+        cultural or linguistic significance.
+        India's linguistic diversity extends
+        far beyond the 22 languages included
+        in the Eighth Schedule.
+
+      </div>
+
+
+      <div
+        id="i121-info-source"
+        class="i121-info-panel"
+      >
+
+        <strong>
+          Primary data source:
+        </strong>
+
+        Census of India 2011, Office of the
+        Registrar General & Census
+        Commissioner, India.
+
+
+        <br><br>
+
+
+        The speaker figures represent
+        <strong>reported mother-tongue
+        speakers</strong>.
+
+
+        <br><br>
+
+
+        The visualization contains
+        <strong>121 language records</strong>
+        in the dataset used for this
+        visualization, including the 22
+        Scheduled Languages and other
+        language records.
+
+
+        <br><br>
+
+
+        Bubble size is scaled logarithmically
+        according to the number of reported
+        speakers. It is intended for visual
+        comparison rather than as a precise
+        area-to-population measurement.
+
+
+        <br><br>
+
+
+        Geographic information indicates
+        <strong>principal areas of use</strong>
+        associated with each language in
+        this dataset and should not be
+        interpreted as an exclusive
+        geographic distribution.
+
+
+        <br><br>
+
+
+        <strong>
+          Important note:
+        </strong>
+
+        Population figures and language
+        reporting reflect the methodology
+        and classifications of the
+        <strong>2011 Census</strong>.
+        They should not be interpreted as
+        current population estimates.
+
+      </div>
+
+
+    </section>
+
+
+  `;
+
+
+  /* ============================================================
+     REFERENCES
+  ============================================================ */
+
+  const chart =
+    root.querySelector(
+      ".i121-chart"
+    );
+
+  const card =
+    root.querySelector(
+      ".i121-card"
+    );
+
+  const search =
+    root.querySelector(
+      ".i121-search"
+    );
+
+  const count =
+    root.querySelector(
+      ".i121-count"
+    );
+
+  const filters =
+    root.querySelectorAll(
+      ".i121-filter"
+    );
+
+
+  let filter = "all";
+
+  let active = null;
+
+  let bubbles = [];
+
+
+  const population =
+    1210854977;
+
+
+  const minLog =
+    Math.log10(
+      Math.min(
+        ...DATA.map(
+          d => d.speakers
         )
-      );
+      )
+    );
 
-    const maxLog =
-      Math.log10(
-        Math.max(
-          ...DATA.map(d => d.speakers)
+
+  const maxLog =
+    Math.log10(
+      Math.max(
+        ...DATA.map(
+          d => d.speakers
         )
+      )
+    );
+
+
+  /* ============================================================
+     RADIUS
+  ============================================================ */
+
+  function radius(value) {
+
+    const t =
+      (
+        Math.log10(value) -
+        minLog
+      ) /
+      (
+        maxLog -
+        minLog
       );
 
 
-    /* ============================================================
-       BUBBLE RADIUS
-    ============================================================ */
+    return (
+      6 +
+      Math.pow(
+        t,
+        .72
+      ) *
+      42
+    );
 
-    function radius(value) {
-
-      const t =
-        (
-          Math.log10(value) -
-          minLog
-        ) /
-        (
-          maxLog -
-          minLog
-        );
-
-      return (
-        6 +
-        Math.pow(t,.72) *
-        42
-      );
-
-    }
+  }
 
 
-    /* ============================================================
-       FILTER
-    ============================================================ */
+  /* ============================================================
+     FILTERED DATA
+  ============================================================ */
 
-    function filteredData() {
+  function filteredData() {
 
-      const q =
-        search.value
-          .trim()
-          .toLowerCase();
+    const q =
+      search.value
+        .trim()
+        .toLowerCase();
 
 
-      return DATA.filter(d => {
+    return DATA.filter(
+      d => {
 
         const filterOK =
           filter === "all" ||
+
           (
-            filter === "scheduled" &&
+            filter ===
+            "scheduled" &&
             d.scheduled
           ) ||
+
           (
-            filter === "unscheduled" &&
+            filter ===
+            "unscheduled" &&
             !d.scheduled
           );
 
 
         const searchOK =
           !q ||
+
           d.language
             .toLowerCase()
             .includes(q) ||
@@ -739,35 +1604,44 @@
           searchOK
         );
 
-      });
+      }
+    );
 
-    }
-
-
-    /* ============================================================
-       COLLISION-SAFE LAYOUT
-    ============================================================ */
-
-    function layout(list,w,h) {
-
-      const isMobile =
-        w < 700;
-
-      const GAP =
-        isMobile ? 5 : 7;
+  }
 
 
-      const points =
-        list
-          .slice()
-          .sort(
-            (a,b) =>
-              b.speakers -
-              a.speakers
-          )
-          .map((d,i) => ({
+  /* ============================================================
+     LAYOUT
+  ============================================================ */
 
-            data: d,
+  function layout(
+    list,
+    w,
+    h
+  ) {
+
+    const isMobile =
+      w < 700;
+
+
+    const GAP =
+      isMobile
+        ? 5
+        : 7;
+
+
+    const points =
+      list
+        .slice()
+        .sort(
+          (a,b) =>
+            b.speakers -
+            a.speakers
+        )
+        .map(
+          (d,i) => ({
+
+            data:d,
 
             r:
               radius(
@@ -780,17 +1654,20 @@
             y:
               h * .5
 
-          }));
+          })
+        );
 
 
-      /* Loose Fermat spiral */
-
-      points.forEach((p,i) => {
+    points.forEach(
+      (p,i) => {
 
         const angle =
           i *
           2.3999632297 +
-          (i % 3) * .08;
+          (
+            i % 3
+          ) *
+          .08;
 
 
         const radial =
@@ -814,170 +1691,162 @@
           radial *
           .72;
 
-      });
+      }
+    );
 
 
-      /* Collision resolution */
+    /* Collision resolution */
+
+    for(
+      let pass = 0;
+      pass < 280;
+      pass++
+    ) {
+
+      let moved =
+        false;
+
 
       for(
-        let pass = 0;
-        pass < 280;
-        pass++
+        let i = 0;
+        i < points.length;
+        i++
       ) {
 
-        let moved = false;
+        const a =
+          points[i];
 
 
         for(
-          let i = 0;
-          i < points.length;
-          i++
+          let j = i + 1;
+          j < points.length;
+          j++
         ) {
 
-          const a =
-            points[i];
+          const b =
+            points[j];
 
 
-          for(
-            let j = i + 1;
-            j < points.length;
-            j++
+          let dx =
+            b.x -
+            a.x;
+
+
+          let dy =
+            b.y -
+            a.y;
+
+
+          let dist =
+            Math.sqrt(
+              dx * dx +
+              dy * dy
+            );
+
+
+          if(!dist) {
+
+            dx = .01;
+            dy = .01;
+            dist = .014;
+
+          }
+
+
+          const minimum =
+            a.r +
+            b.r +
+            GAP;
+
+
+          if(
+            dist <
+            minimum
           ) {
 
-            const b =
-              points[j];
+            const overlap =
+              minimum -
+              dist;
 
 
-            let dx =
-              b.x -
-              a.x;
-
-            let dy =
-              b.y -
-              a.y;
+            const nx =
+              dx / dist;
 
 
-            let dist =
-              Math.sqrt(
-                dx * dx +
-                dy * dy
-              );
+            const ny =
+              dy / dist;
 
 
-            if(!dist) {
-
-              dx = .01;
-              dy = .01;
-
-              dist = .014;
-
-            }
+            a.x -=
+              nx *
+              overlap *
+              .51;
 
 
-            const minimum =
-              a.r +
-              b.r +
-              GAP;
+            a.y -=
+              ny *
+              overlap *
+              .51;
 
 
-            if(
-              dist <
-              minimum
-            ) {
-
-              const overlap =
-                minimum -
-                dist;
+            b.x +=
+              nx *
+              overlap *
+              .51;
 
 
-              const nx =
-                dx / dist;
-
-              const ny =
-                dy / dist;
-
-
-              a.x -=
-                nx *
-                overlap *
-                .51;
-
-              a.y -=
-                ny *
-                overlap *
-                .51;
+            b.y +=
+              ny *
+              overlap *
+              .51;
 
 
-              b.x +=
-                nx *
-                overlap *
-                .51;
-
-              b.y +=
-                ny *
-                overlap *
-                .51;
-
-
-              moved = true;
-
-            }
+            moved =
+              true;
 
           }
 
         }
 
+      }
 
-        /* Keep bubbles inside */
 
-        points.forEach(p => {
+      points.forEach(
+        p => {
 
           const margin =
             p.r + 8;
 
 
-          if(
-            p.x <
-            margin
-          ) {
-            p.x = margin;
-          }
+          p.x =
+            Math.max(
+              margin,
+              Math.min(
+                w - margin,
+                p.x
+              )
+            );
 
 
-          if(
-            p.x >
-            w - margin
-          ) {
-            p.x =
-              w - margin;
-          }
+          p.y =
+            Math.max(
+              margin,
+              Math.min(
+                h - margin,
+                p.y
+              )
+            );
+
+        }
+      );
 
 
-          if(
-            p.y <
-            margin
-          ) {
-            p.y = margin;
-          }
-
-
-          if(
-            p.y >
-            h - margin
-          ) {
-            p.y =
-              h - margin;
-          }
-
-        });
-
-
-        /* Gentle central force */
-
-        points.forEach(p => {
+      points.forEach(
+        p => {
 
           const targetX =
             w * .5;
+
 
           const targetY =
             h * .46;
@@ -998,111 +1867,118 @@
             ) *
             .0006;
 
-        });
+        }
+      );
 
 
-        if(!moved)
-          break;
+      if(!moved)
+        break;
 
-      }
+    }
 
 
-      /* Final collision pass */
+    /* Final collision pass */
+
+    for(
+      let pass = 0;
+      pass < 80;
+      pass++
+    ) {
 
       for(
-        let pass = 0;
-        pass < 80;
-        pass++
+        let i = 0;
+        i < points.length;
+        i++
       ) {
 
         for(
-          let i = 0;
-          i < points.length;
-          i++
+          let j = i + 1;
+          j < points.length;
+          j++
         ) {
 
-          for(
-            let j = i + 1;
-            j < points.length;
-            j++
+          const a =
+            points[i];
+
+
+          const b =
+            points[j];
+
+
+          let dx =
+            b.x -
+            a.x;
+
+
+          let dy =
+            b.y -
+            a.y;
+
+
+          let dist =
+            Math.sqrt(
+              dx * dx +
+              dy * dy
+            ) ||
+            .01;
+
+
+          const minimum =
+            a.r +
+            b.r +
+            GAP;
+
+
+          if(
+            dist <
+            minimum
           ) {
 
-            const a =
-              points[i];
-
-            const b =
-              points[j];
+            const push =
+              minimum -
+              dist;
 
 
-            let dx =
-              b.x -
-              a.x;
-
-            let dy =
-              b.y -
-              a.y;
+            const nx =
+              dx / dist;
 
 
-            let dist =
-              Math.sqrt(
-                dx * dx +
-                dy * dy
-              ) ||
-              .01;
+            const ny =
+              dy / dist;
 
 
-            const minimum =
-              a.r +
-              b.r +
-              GAP;
+            a.x -=
+              nx *
+              push *
+              .5;
 
 
-            if(
-              dist <
-              minimum
-            ) {
-
-              const push =
-                minimum -
-                dist;
+            a.y -=
+              ny *
+              push *
+              .5;
 
 
-              const nx =
-                dx / dist;
-
-              const ny =
-                dy / dist;
-
-
-              a.x -=
-                nx *
-                push *
-                .5;
-
-              a.y -=
-                ny *
-                push *
-                .5;
+            b.x +=
+              nx *
+              push *
+              .5;
 
 
-              b.x +=
-                nx *
-                push *
-                .5;
-
-              b.y +=
-                ny *
-                push *
-                .5;
-
-            }
+            b.y +=
+              ny *
+              push *
+              .5;
 
           }
 
         }
 
+      }
 
-        points.forEach(p => {
+
+      points.forEach(
+        p => {
 
           const m =
             p.r + 8;
@@ -1127,166 +2003,204 @@
               )
             );
 
-        });
-
-      }
-
-
-      return points;
+        }
+      );
 
     }
 
 
-    /* ============================================================
-       INFORMATION CARD
-    ============================================================ */
+    return points;
 
-    function showInfo(d,x,y) {
-
-      active =
-        d.language;
+  }
 
 
-      const share =
-        (
-          d.speakers /
-          population *
-          100
-        ).toFixed(2);
+  /* ============================================================
+     SHOW INFO CARD
+  ============================================================ */
+
+  function showInfo(
+    d,
+    x,
+    y
+  ) {
+
+    active =
+      d.language;
 
 
-      card.innerHTML = `
-
-        <div class="i121-name">
-          ${escapeHTML(d.language)}
-        </div>
-
-
-        <div class="i121-speakers">
-          ${formatIndian(d.speakers)} speakers
-        </div>
+    const share =
+      (
+        d.speakers /
+        population *
+        100
+      ).toFixed(2);
 
 
-        <div class="i121-share">
-          ${share}% of India’s population
-        </div>
+    card.innerHTML = `
+
+      <div class="i121-name">
+
+        ${escapeHTML(
+          d.language
+        )}
+
+      </div>
 
 
-        <div class="i121-row">
+      <div class="i121-speakers">
 
-          <span class="i121-label-small">
-            Classification
-          </span>
+        ${formatIndian(
+          d.speakers
+        )}
+        speakers
 
-          <span
-            class="i121-status ${d.scheduled ? "s" : "u"}"
-          >
-            ${
-              d.scheduled
-                ? "Scheduled"
-                : "Unscheduled"
-            }
-          </span>
-
-        </div>
+      </div>
 
 
-        <div class="i121-row">
+      <div class="i121-share">
 
-          <span class="i121-label-small">
-            Language family
-          </span>
+        ${share}%
+        of India’s population
 
-          <span class="i121-value">
-            ${escapeHTML(d.family)}
-          </span>
-
-        </div>
+      </div>
 
 
-        <div class="i121-row">
+      <div class="i121-row">
 
-          <span class="i121-label-small">
-            Principal areas
-          </span>
-
-          <span class="i121-value">
-            ${escapeHTML(d.areas)}
-          </span>
-
-        </div>
-
-      `;
+        <span class="i121-label-small">
+          Classification
+        </span>
 
 
-      const cw =
-        Math.min(
-          310,
-          chart.clientWidth - 20
-        );
+        <span
+          class="i121-status
+          ${d.scheduled ? "s" : "u"}"
+        >
+
+          ${
+            d.scheduled
+              ? "Scheduled"
+              : "Unscheduled"
+          }
+
+        </span>
+
+      </div>
 
 
-      let left =
-        x + 18;
+      <div class="i121-row">
+
+        <span class="i121-label-small">
+          Language family
+        </span>
 
 
-      if(
-        left + cw >
-        chart.clientWidth - 10
-      ) {
+        <span class="i121-value">
 
-        left =
-          x - cw - 18;
+          ${escapeHTML(
+            d.family
+          )}
 
-      }
+        </span>
 
-
-      if(left < 10)
-        left = 10;
+      </div>
 
 
-      let top =
-        y - 20;
+      <div class="i121-row">
+
+        <span class="i121-label-small">
+          Principal areas
+        </span>
 
 
-      const ch =
-        Math.min(
-          390,
-          chart.clientHeight - 20
-        );
+        <span class="i121-value">
+
+          ${escapeHTML(
+            d.areas
+          )}
+
+        </span>
+
+      </div>
+
+    `;
 
 
-      if(
-        top + ch >
-        chart.clientHeight - 10
-      ) {
-
-        top =
-          chart.clientHeight -
-          ch -
-          10;
-
-      }
-
-
-      if(top < 10)
-        top = 10;
-
-
-      card.style.left =
-        left + "px";
-
-
-      card.style.top =
-        top + "px";
-
-
-      card.classList.add(
-        "show"
+    const cw =
+      Math.min(
+        310,
+        chart.clientWidth -
+        20
       );
 
 
-      bubbles.forEach(b => {
+    let left =
+      x + 18;
+
+
+    if(
+      left + cw >
+      chart.clientWidth -
+      10
+    ) {
+
+      left =
+        x -
+        cw -
+        18;
+
+    }
+
+
+    if(left < 10)
+      left = 10;
+
+
+    let top =
+      y - 20;
+
+
+    const ch =
+      Math.min(
+        390,
+        chart.clientHeight -
+        20
+      );
+
+
+    if(
+      top + ch >
+      chart.clientHeight -
+      10
+    ) {
+
+      top =
+        chart.clientHeight -
+        ch -
+        10;
+
+    }
+
+
+    if(top < 10)
+      top = 10;
+
+
+    card.style.left =
+      left + "px";
+
+
+    card.style.top =
+      top + "px";
+
+
+    card.classList.add(
+      "show"
+    );
+
+
+    bubbles.forEach(
+      b => {
 
         b.el.classList.toggle(
           "selected",
@@ -1294,85 +2208,86 @@
           d.language
         );
 
-      });
+      }
+    );
 
-    }
-
-
-    /* ============================================================
-       HIDE INFORMATION
-    ============================================================ */
-
-    function hideInfo() {
-
-      active = null;
-
-      card.classList.remove(
-        "show"
-      );
+  }
 
 
-      bubbles.forEach(b => {
+  /* ============================================================
+     HIDE INFO
+  ============================================================ */
+
+  function hideInfo() {
+
+    active = null;
+
+
+    card.classList.remove(
+      "show"
+    );
+
+
+    bubbles.forEach(
+      b => {
 
         b.el.classList.remove(
           "selected"
         );
 
-      });
+      }
+    );
+
+  }
+
+
+  /* ============================================================
+     RENDER
+  ============================================================ */
+
+  function render() {
+
+    const list =
+      filteredData();
+
+
+    chart
+      .querySelectorAll(
+        ".i121-bubble-hit"
+      )
+      .forEach(
+        el =>
+          el.remove()
+      );
+
+
+    bubbles = [];
+
+
+    count.textContent =
+      list.length +
+      " of 121 languages";
+
+
+    if(!list.length) {
+
+      hideInfo();
+
+      return;
 
     }
 
 
-    /* ============================================================
-       RENDER
-    ============================================================ */
-
-    function render() {
-
-      const list =
-        filteredData();
+    const positions =
+      layout(
+        list,
+        chart.clientWidth,
+        chart.clientHeight
+      );
 
 
-      chart
-        .querySelectorAll(
-          ".i121-bubble-hit"
-        )
-        .forEach(
-          el => el.remove()
-        );
-
-
-      bubbles = [];
-
-
-      count.textContent =
-        list.length +
-        " of 121 languages";
-
-
-      if(!list.length) {
-
-        hideInfo();
-
-        return;
-
-      }
-
-
-      const positions =
-        layout(
-          list,
-          chart.clientWidth,
-          chart.clientHeight
-        );
-
-
-      positions.forEach(p => {
-
-        /*
-          Invisible hit target is larger than
-          the visible circle to improve tapping.
-        */
+    positions.forEach(
+      p => {
 
         const hitSize =
           Math.max(
@@ -1447,10 +2362,6 @@
           "px";
 
 
-        /*
-          Only larger bubbles receive labels.
-        */
-
         if(p.r >= 20) {
 
           const label =
@@ -1484,8 +2395,6 @@
         );
 
 
-        /* Desktop hover */
-
         hit.addEventListener(
           "mouseenter",
           () => {
@@ -1508,8 +2417,6 @@
         );
 
 
-        /* Keyboard */
-
         hit.addEventListener(
           "focus",
           () => {
@@ -1523,8 +2430,6 @@
           }
         );
 
-
-        /* Mobile / click */
 
         hit.addEventListener(
           "click",
@@ -1544,92 +2449,99 @@
 
 
         bubbles.push({
-          el: hit,
-          data: p.data
+
+          el:hit,
+
+          data:p.data
+
         });
 
-      });
+      }
+    );
 
 
-      /* Preserve selected bubble */
+    if(active) {
 
-      if(active) {
-
-        const found =
-          bubbles.find(
-            b =>
-              b.data.language ===
-              active
-          );
+      const found =
+        bubbles.find(
+          b =>
+            b.data.language ===
+            active
+        );
 
 
-        if(found) {
+      if(found) {
 
-          found.el.classList.add(
-            "selected"
-          );
-
-        }
+        found.el.classList.add(
+          "selected"
+        );
 
       }
 
     }
 
-
-    /* ============================================================
-       FORMAT INDIAN NUMBER
-    ============================================================ */
-
-    function formatIndian(number) {
-
-      return new Intl.NumberFormat(
-        "en-IN"
-      ).format(number);
-
-    }
+  }
 
 
-    /* ============================================================
-       ESCAPE HTML
-    ============================================================ */
+  /* ============================================================
+     FORMAT INDIAN NUMBERS
+  ============================================================ */
 
-    function escapeHTML(value) {
+  function formatIndian(
+    number
+  ) {
 
-      return String(value)
+    return new Intl.NumberFormat(
+      "en-IN"
+    ).format(number);
 
-        .replace(
-          /&/g,
-          "&amp;"
-        )
-
-        .replace(
-          /</g,
-          "&lt;"
-        )
-
-        .replace(
-          />/g,
-          "&gt;"
-        )
-
-        .replace(
-          /"/g,
-          "&quot;"
-        )
-
-        .replace(
-          /'/g,
-          "&#039;"
-        );
-
-    }
+  }
 
 
-    /* ============================================================
-       FILTER BUTTONS
-    ============================================================ */
+  /* ============================================================
+     ESCAPE HTML
+  ============================================================ */
 
-    filters.forEach(btn => {
+  function escapeHTML(
+    value
+  ) {
+
+    return String(value)
+
+      .replace(
+        /&/g,
+        "&amp;"
+      )
+
+      .replace(
+        /</g,
+        "&lt;"
+      )
+
+      .replace(
+        />/g,
+        "&gt;"
+      )
+
+      .replace(
+        /"/g,
+        "&quot;"
+      )
+
+      .replace(
+        /'/g,
+        "&#039;"
+      );
+
+  }
+
+
+  /* ============================================================
+     FILTER BUTTONS
+  ============================================================ */
+
+  filters.forEach(
+    btn => {
 
       btn.addEventListener(
         "click",
@@ -1659,81 +2571,164 @@
         }
       );
 
-    });
+    }
+  );
 
 
-    /* ============================================================
-       SEARCH
-    ============================================================ */
+  /* ============================================================
+     SEARCH
+  ============================================================ */
 
-    search.addEventListener(
-      "input",
-      () => {
+  search.addEventListener(
+    "input",
+    () => {
+
+      hideInfo();
+
+      render();
+
+    }
+  );
+
+
+  /* ============================================================
+     CLOSE CARD
+  ============================================================ */
+
+  chart.addEventListener(
+    "click",
+    e => {
+
+      if(
+        !e.target.closest(
+          ".i121-bubble-hit"
+        ) &&
+        !e.target.closest(
+          ".i121-card"
+        )
+      ) {
 
         hideInfo();
 
-        render();
-
       }
+
+    }
+  );
+
+
+  /* ============================================================
+     INFORMATION PILLS
+  ============================================================ */
+
+  const infoButtons =
+    root.querySelectorAll(
+      ".i121-info-button"
     );
 
 
-    /* ============================================================
-       CLOSE CARD
-    ============================================================ */
+  infoButtons.forEach(
+    button => {
 
-    chart.addEventListener(
-      "click",
-      e => {
+      button.addEventListener(
+        "click",
+        () => {
 
-        if(
-          !e.target.closest(
-            ".i121-bubble-hit"
-          ) &&
-          !e.target.closest(
-            ".i121-card"
-          )
-        ) {
+          const type =
+            button.dataset.info;
 
-          hideInfo();
+
+          const panel =
+            root.querySelector(
+              "#i121-info-" +
+              type
+            );
+
+
+          const alreadyOpen =
+            panel.classList.contains(
+              "show"
+            );
+
+
+          root
+            .querySelectorAll(
+              ".i121-info-panel"
+            )
+            .forEach(
+              p =>
+                p.classList.remove(
+                  "show"
+                )
+            );
+
+
+          root
+            .querySelectorAll(
+              ".i121-info-button"
+            )
+            .forEach(
+              b =>
+                b.classList.remove(
+                  "active"
+                )
+            );
+
+
+          if(!alreadyOpen) {
+
+            panel.classList.add(
+              "show"
+            );
+
+
+            button.classList.add(
+              "active"
+            );
+
+          }
 
         }
+      );
 
-      }
-    );
+    }
+  );
 
 
-    /* ============================================================
-       RESPONSIVE RESIZE
-    ============================================================ */
+  /* ============================================================
+     RESPONSIVE RESIZE
+  ============================================================ */
 
-    window.addEventListener(
-      "resize",
-      () => {
+  window.addEventListener(
+    "resize",
+    () => {
 
-        clearTimeout(
-          window.__i121Resize
+      clearTimeout(
+        window.__i121Resize
+      );
+
+
+      window.__i121Resize =
+        setTimeout(
+          render,
+          100
         );
 
-
-        window.__i121Resize =
-          setTimeout(
-            render,
-            100
-          );
-
-      }
-    );
+    }
+  );
 
 
-    /* ============================================================
-       INITIAL RENDER
-    ============================================================ */
+  /* ============================================================
+     INITIAL RENDER
+  ============================================================ */
 
-    render();
+  render();
 
-  })();
-  </script>
+
+})();
+
+</script>
+
 
 </body>
+
 </html>
