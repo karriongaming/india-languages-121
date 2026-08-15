@@ -1,63 +1,867 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
-  <title>
-    India's 121 Languages by Mother-Tongue Speakers
-  </title>
+  <title>India's 121 Languages | Census 2011</title>
 
   <meta
     name="description"
-    content="Interactive visualization of 121 language records in India by reported mother-tongue speakers, based primarily on Census of India 2011 data."
+    content="Explore India's 121 major language entries by mother-tongue speakers using Census of India 2011 data."
   >
 
   <style>
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      background: #ffffff;
+    * {
+      box-sizing: border-box;
     }
 
     body {
+      margin: 0;
+      background: #fbfafc;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: #28242f;
+    }
+
+    #india121-languages {
+      width: 100%;
       min-height: 100vh;
     }
 
+    #india121-languages * {
+      box-sizing: border-box;
+    }
+
+    .i121-wrap {
+      width: min(1200px, calc(100% - 24px));
+      margin: auto;
+      padding: 30px 0 35px;
+    }
+
+    /* =========================================================
+       HEADER
+    ========================================================= */
+
+    .i121-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .i121-flag-line {
+      width: 110px;
+      height: 5px;
+      margin: 0 auto 18px;
+      border-radius: 99px;
+      background:
+        linear-gradient(
+          to bottom,
+          #ff9933 0%,
+          #ff9933 33.33%,
+          #ffffff 33.33%,
+          #ffffff 66.66%,
+          #138808 66.66%,
+          #138808 100%
+        );
+      border: 1px solid rgba(40,36,47,.08);
+    }
+
+    .i121-title {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 50px);
+      line-height: 1.08;
+      letter-spacing: -1.8px;
+      font-weight: 850;
+      color: #30253d;
+    }
+
+    .i121-title span {
+      color: #6035b0;
+    }
+
+    .i121-subtitle {
+      max-width: 780px;
+      margin: 13px auto 18px;
+      color: #746e7e;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* =========================================================
+       INFO PILLS
+    ========================================================= */
+
+    .i121-info {
+      max-width: 850px;
+      margin: 20px auto 22px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .i121-info-item {
+      position: relative;
+      flex: 0 1 auto;
+      max-width: 100%;
+      border: 1px solid #ddd7e8;
+      border-radius: 999px;
+      background: #fff;
+      color: #625c6e;
+      overflow: hidden;
+      box-shadow: 0 3px 12px rgba(49,33,73,.05);
+    }
+
+    .i121-info-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(
+        to bottom,
+        #ff9933 0%,
+        #ff9933 33.33%,
+        #ffffff 33.33%,
+        #ffffff 66.66%,
+        #138808 66.66%,
+        #138808 100%
+      );
+    }
+
+    .i121-info-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 18px 11px 20px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .i121-info-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .i121-info-item summary::after {
+      content: "＋";
+      margin-left: 8px;
+      color: #6035b0;
+      font-size: 13px;
+    }
+
+    .i121-info-item[open] {
+      border-color: #7042c3;
+      border-radius: 16px;
+      width: min(100%, 820px);
+    }
+
+    .i121-info-item[open] summary {
+      color: #5e35b1;
+      border-bottom: 1px solid #eee9f3;
+    }
+
+    .i121-info-item[open] summary::after {
+      content: "−";
+    }
+
+    .i121-info-answer {
+      padding: 15px 19px 17px;
+      color: #686270;
+      font-size: 12px;
+      line-height: 1.65;
+      text-align: left;
+      background: #fcfbfd;
+    }
+
+    .i121-info-answer strong {
+      color: #40354d;
+    }
+
+    /* =========================================================
+       FILTERS
+    ========================================================= */
+
+    .i121-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+
+    .i121-filter {
+      border: 1px solid #ddd7e8;
+      background: #fff;
+      color: #625c6e;
+      border-radius: 999px;
+      padding: 9px 17px;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .i121-filter:hover {
+      border-color: #7042c3;
+      color: #7042c3;
+    }
+
+    .i121-filter.active {
+      background: #5e35b1;
+      color: #fff;
+      border-color: #5e35b1;
+      box-shadow: 0 5px 15px rgba(94,53,177,.22);
+    }
+
+    .i121-filter.scheduled.active {
+      background: #ff9933;
+      border-color: #ff9933;
+      color: #fff;
+    }
+
+    .i121-filter.unscheduled.active {
+      background: #138808;
+      border-color: #138808;
+      color: #fff;
+    }
+
+    /* =========================================================
+       SEARCH
+    ========================================================= */
+
+    .i121-search {
+      width: min(330px, 92%);
+      height: 44px;
+      display: block;
+      margin: 0 auto 18px;
+      border: 1px solid #ddd7e8;
+      border-radius: 999px;
+      padding: 0 18px;
+      outline: none;
+      font-size: 13px;
+      background: #fff;
+      color: #302b37;
+      box-shadow: 0 3px 12px rgba(49,33,73,.04);
+    }
+
+    .i121-search:focus {
+      border-color: #7042c3;
+      box-shadow: 0 0 0 4px rgba(112,66,195,.08);
+    }
+
+    /* =========================================================
+       CHART
+    ========================================================= */
+
+    .i121-chart {
+      position: relative;
+      width: 100%;
+      height: 700px;
+      overflow: hidden;
+      border-radius: 25px;
+      border: 1px solid #e4dfea;
+
+      background:
+        radial-gradient(
+          circle at 50% 45%,
+          rgba(224,210,249,.62),
+          rgba(246,242,251,.52) 35%,
+          #fbfafc 78%
+        );
+
+      box-shadow:
+        0 18px 55px rgba(49,33,73,.09);
+
+      isolation: isolate;
+    }
+
+    /*
+      Subtle tricolour accent around the chart.
+    */
+
+    .i121-chart::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 3px;
+      z-index: 10;
+
+      background:
+        linear-gradient(
+          to right,
+          #ff9933 0%,
+          #ff9933 33.33%,
+          #ffffff 33.33%,
+          #ffffff 66.66%,
+          #138808 66.66%,
+          #138808 100%
+        );
+    }
+
+    /*
+      Ashoka Chakra-inspired decorative circle.
+    */
+
+    .i121-chart::after {
+      content: "✦";
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      width: 210px;
+      height: 210px;
+      border: 1px solid rgba(35,72,125,.035);
+      border-radius: 50%;
+      color: rgba(35,72,125,.035);
+      font-size: 55px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: -1;
+    }
+
+    /* =========================================================
+       BUBBLES
+    ========================================================= */
+
+    .i121-bubble-hit {
+      position: absolute;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      background: none;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 2;
+      touch-action: manipulation;
+    }
+
+    .i121-bubble {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+
+      border: 1.5px solid rgba(255,255,255,.9);
+
+      box-shadow:
+        0 5px 12px rgba(48,30,80,.13),
+        inset 0 1px 0 rgba(255,255,255,.5);
+
+      transition:
+        transform .16s ease,
+        box-shadow .16s ease,
+        opacity .16s ease;
+    }
+
+    /*
+      Violet remains the main identity.
+    */
+
+    .i121-scheduled {
+      background: linear-gradient(
+        145deg,
+        #7545c7,
+        #4e2b94
+      );
+    }
+
+    .i121-unscheduled {
+      background: linear-gradient(
+        145deg,
+        #d9c9f1,
+        #bda5e3
+      );
+    }
+
+    .i121-bubble-hit:hover .i121-bubble,
+    .i121-bubble-hit.selected .i121-bubble {
+      transform: scale(1.13);
+
+      box-shadow:
+        0 10px 24px rgba(62,36,105,.27),
+        0 0 0 3px #fff,
+        0 0 0 5px rgba(99,56,175,.3);
+    }
+
+    .i121-label {
+      color: #fff;
+      padding: 3px;
+      font-size: 10px;
+      line-height: 1.08;
+      font-weight: 800;
+      text-shadow: 0 1px 3px rgba(0,0,0,.25);
+      pointer-events: none;
+    }
+
+    .i121-unscheduled .i121-label {
+      color: #38294d;
+      text-shadow: none;
+    }
+
+    /* =========================================================
+       INFORMATION CARD
+    ========================================================= */
+
+    .i121-card {
+      position: absolute;
+      z-index: 100;
+
+      width: 310px;
+      max-width: calc(100% - 20px);
+
+      padding: 18px;
+
+      border-radius: 17px;
+
+      color: #fff;
+
+      background: rgba(29,25,38,.97);
+
+      box-shadow:
+        0 20px 50px rgba(30,20,45,.32);
+
+      border: 1px solid rgba(255,255,255,.1);
+
+      opacity: 0;
+      pointer-events: none;
+
+      transform: translateY(5px) scale(.98);
+
+      transition: .15s ease;
+    }
+
+    .i121-card.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .i121-name {
+      font-size: 20px;
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .i121-speakers {
+      color: #d9c8ff;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .i121-share {
+      color: #c8c1d0;
+      font-size: 11px;
+      margin-top: 3px;
+      margin-bottom: 12px;
+    }
+
+    .i121-row {
+      border-top: 1px solid rgba(255,255,255,.09);
+      padding: 9px 0 2px;
+    }
+
+    .i121-label-small {
+      display: block;
+      color: #aaa2b5;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 9px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .i121-value {
+      color: #f8f5fa;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .i121-status {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .i121-status.s {
+      background: rgba(116,68,198,.32);
+      color: #e8dcff;
+    }
+
+    .i121-status.u {
+      background: rgba(205,188,227,.18);
+      color: #eee8f5;
+    }
+
+    /* =========================================================
+       COUNT + LEGEND
+    ========================================================= */
+
+    .i121-count {
+      position: absolute;
+      bottom: 14px;
+      left: 16px;
+      z-index: 4;
+
+      font-size: 10px;
+      color: #817a89;
+
+      background: rgba(255,255,255,.78);
+
+      border: 1px solid #e1dce7;
+
+      padding: 6px 9px;
+      border-radius: 999px;
+    }
+
+    .i121-legend {
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      margin: 15px 0 8px;
+
+      font-size: 12px;
+      font-weight: 700;
+      color: #686270;
+    }
+
+    .i121-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: -1px;
+    }
+
+    .i121-dot.s {
+      background: #6035b0;
+    }
+
+    .i121-dot.u {
+      background: #c8afe8;
+    }
+
+    /* =========================================================
+       SOURCE
+    ========================================================= */
+
+    .i121-source {
+      max-width: 800px;
+      margin: auto;
+      text-align: center;
+      color: #918b98;
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .i121-source strong {
+      color: #716a79;
+    }
+
+    .i121-tricolour-mini {
+      width: 45px;
+      height: 3px;
+      margin: 10px auto 0;
+
+      background:
+        linear-gradient(
+          to right,
+          #ff9933 0 33.33%,
+          #ffffff 33.33% 66.66%,
+          #138808 66.66% 100%
+        );
+
+      border: 1px solid rgba(0,0,0,.06);
+    }
+
+    /* =========================================================
+       MOBILE
+    ========================================================= */
+
+    @media(max-width:760px) {
+
+      .i121-wrap {
+        width: calc(100% - 14px);
+        padding-top: 22px;
+      }
+
+      .i121-title {
+        letter-spacing: -1.1px;
+      }
+
+      .i121-subtitle {
+        font-size: 13px;
+        padding: 0 8px;
+      }
+
+      .i121-chart {
+        height: 820px;
+        border-radius: 20px;
+      }
+
+      .i121-label {
+        font-size: 8px;
+      }
+
+      .i121-info {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0 5px;
+      }
+
+      .i121-info-item {
+        width: 100%;
+      }
+
+      .i121-info-item summary {
+        text-align: left;
+      }
+
+      .i121-info-item[open] {
+        width: 100%;
+      }
+    }
+
+    @media(max-width:480px) {
+
+      .i121-chart {
+        height: 900px;
+      }
+
+      .i121-controls {
+        gap: 6px;
+      }
+
+      .i121-filter {
+        padding: 8px 13px;
+        font-size: 12px;
+      }
+
+      .i121-legend {
+        gap: 14px;
+      }
+    }
   </style>
-
 </head>
-
 
 <body>
 
+<div id="india121-languages">
 
-<div id="india121-languages"></div>
+  <div class="i121-wrap">
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="i121-header">
+
+      <div class="i121-flag-line"></div>
+
+      <h1 class="i121-title">
+        India’s <span>121 Languages</span>
+      </h1>
+
+      <div class="i121-subtitle">
+        An interactive view of India's major language entries by
+        reported mother-tongue speakers, based on the
+        Census of India 2011.
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         INFORMATION PILLS
+    ====================================================== -->
+
+    <div class="i121-info">
+
+      <details class="i121-info-item">
+
+        <summary>
+          What are Scheduled and Unscheduled Languages?
+        </summary>
+
+        <div class="i121-info-answer">
+
+          <strong>Scheduled Languages</strong> are the 22 languages
+          included in the Eighth Schedule of the Constitution of India.
+          These languages have constitutional recognition under the
+          Eighth Schedule.
+
+          <br><br>
+
+          <strong>Unscheduled Languages</strong> are mother tongues
+          recorded in the Census that are not included among the
+          22 Eighth Schedule languages.
+
+          <br><br>
+
+          “Unscheduled” does <strong>not</strong> mean unofficial,
+          unrecognized, or less important.
+
+        </div>
+
+      </details>
+
+
+      <details class="i121-info-item">
+
+        <summary>
+          What is the source of this data?
+        </summary>
+
+        <div class="i121-info-answer">
+
+          The speaker figures are based on the
+          <strong>Census of India 2011, C-16: Population by Mother
+          Tongue, India</strong>, published by the Office of the
+          Registrar General & Census Commissioner, India.
+
+          <br><br>
+
+          The figures represent people who reported the respective
+          mother tongue in the Census.
+
+          <br><br>
+
+          The Scheduled/Unscheduled distinction follows the
+          22 languages included in the Eighth Schedule of the
+          Constitution of India.
+
+          <br><br>
+
+          <strong>Source:</strong> Census of India 2011,
+          Table C-16.
+
+        </div>
+
+      </details>
+
+    </div>
+
+
+    <!-- =====================================================
+         FILTERS
+    ====================================================== -->
+
+    <div class="i121-controls">
+
+      <button
+        class="i121-filter active"
+        data-filter="all"
+        type="button">
+        All 121
+      </button>
+
+      <button
+        class="i121-filter scheduled"
+        data-filter="scheduled"
+        type="button">
+        Scheduled
+      </button>
+
+      <button
+        class="i121-filter unscheduled"
+        data-filter="unscheduled"
+        type="button">
+        Unscheduled
+      </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         SEARCH
+    ====================================================== -->
+
+    <input
+      class="i121-search"
+      type="search"
+      placeholder="Search a language..."
+      aria-label="Search a language"
+    >
+
+
+    <!-- =====================================================
+         CHART
+    ====================================================== -->
+
+    <div class="i121-chart">
+
+      <div class="i121-count"></div>
+
+      <div class="i121-card"></div>
+
+    </div>
+
+
+    <!-- =====================================================
+         LEGEND
+    ====================================================== -->
+
+    <div class="i121-legend">
+
+      <span>
+        <span class="i121-dot s"></span>
+        Scheduled
+      </span>
+
+      <span>
+        <span class="i121-dot u"></span>
+        Unscheduled
+      </span>
+
+    </div>
+
+
+    <!-- =====================================================
+         SOURCE
+    ====================================================== -->
+
+    <div class="i121-source">
+
+      <strong>Source: Census of India 2011.</strong>
+
+      Speaker figures represent reported mother tongues.
+
+      Geographic information indicates principal areas of use
+      and is not an exclusive distribution.
+
+      <br>
+
+      This visualization presents 121 language entries selected
+      from the Census language data.
+
+      <div class="i121-tricolour-mini"></div>
+
+    </div>
+
+  </div>
+
+</div>
 
 
 <script>
 
 (function () {
 
-  const root =
-    document.getElementById(
-      "india121-languages"
-    );
-
-  if (!root) return;
-
-
-  /* ============================================================
+  /* ==========================================================
      DATA
-  ============================================================ */
+  ========================================================== */
 
   const DATA = [
 
@@ -185,1312 +989,54 @@
     ["Zou",26545,0,"Tibeto-Burmese","Manipur, Mizoram"]
 
   ].map(d => ({
-
     language: d[0],
     speakers: d[1],
     scheduled: !!d[2],
     family: d[3],
     areas: d[4]
-
   }));
 
 
-  /* ============================================================
+  /* ==========================================================
      VALIDATION
-  ============================================================ */
+  ========================================================== */
 
   if (DATA.length !== 121) {
-
     throw new Error(
-      "Expected exactly 121 language records."
+      "Expected exactly 121 language records. Found " + DATA.length
     );
-
   }
 
-
-  if (
-    DATA.some(d =>
-      !d.language ||
-      typeof d.speakers !== "number" ||
-      typeof d.scheduled !== "boolean" ||
-      !d.family ||
-      !d.areas
-    )
-  ) {
-
-    throw new Error(
-      "One or more language records are incomplete."
-    );
-
-  }
-
-
-  if (
-    DATA.filter(
-      d => d.scheduled
-    ).length !== 22
-  ) {
-
+  if (DATA.filter(d => d.scheduled).length !== 22) {
     throw new Error(
       "Expected exactly 22 Scheduled Languages."
     );
-
   }
 
 
-  /* ============================================================
-     UI
-  ============================================================ */
-
-  root.innerHTML = `
-
-    <style>
-
-      #india121-languages,
-      #india121-languages * {
-        box-sizing:border-box;
-      }
-
-
-      #india121-languages {
-
-        width:100%;
-
-        font-family:
-          Inter,
-          Arial,
-          Helvetica,
-          sans-serif;
-
-        color:#28242f;
-
-      }
-
-
-      .i121-wrap {
-
-        max-width:1200px;
-
-        margin:auto;
-
-        padding:
-          20px
-          12px
-          30px;
-
-      }
-
-
-      .i121-header {
-
-        text-align:center;
-
-        margin-bottom:20px;
-
-      }
-
-
-      .i121-title {
-
-        margin:0;
-
-        font-size:
-          clamp(
-            28px,
-            4vw,
-            48px
-          );
-
-        line-height:1.08;
-
-        letter-spacing:-1.6px;
-
-        font-weight:800;
-
-      }
-
-
-      .i121-subtitle {
-
-        max-width:760px;
-
-        margin:
-          12px
-          auto
-          18px;
-
-        color:#746e7e;
-
-        font-size:14px;
-
-        line-height:1.55;
-
-      }
-
-
-      .i121-controls {
-
-        display:flex;
-
-        justify-content:center;
-
-        align-items:center;
-
-        flex-wrap:wrap;
-
-        gap:8px;
-
-      }
-
-
-      .i121-filter {
-
-        border:
-          1px solid
-          #ddd7e8;
-
-        background:#fff;
-
-        color:#625c6e;
-
-        border-radius:999px;
-
-        padding:
-          9px
-          17px;
-
-        font-size:13px;
-
-        font-weight:700;
-
-        cursor:pointer;
-
-        transition:.2s;
-
-      }
-
-
-      .i121-filter:hover {
-
-        border-color:#7042c3;
-
-        color:#7042c3;
-
-      }
-
-
-      .i121-filter.active {
-
-        background:#5e35b1;
-
-        color:#fff;
-
-        border-color:#5e35b1;
-
-        box-shadow:
-          0
-          5px
-          15px
-          rgba(
-            94,
-            53,
-            177,
-            .2
-          );
-
-      }
-
-
-      .i121-search {
-
-        width:
-          min(
-            300px,
-            90%
-          );
-
-        height:42px;
-
-        display:block;
-
-        margin:
-          13px
-          auto
-          18px;
-
-        border:
-          1px solid
-          #ddd7e8;
-
-        border-radius:999px;
-
-        padding:
-          0
-          17px;
-
-        outline:none;
-
-        font-size:13px;
-
-        background:#fff;
-
-      }
-
-
-      .i121-search:focus {
-
-        border-color:#7042c3;
-
-        box-shadow:
-          0
-          0
-          0
-          4px
-          rgba(
-            112,
-            66,
-            195,
-            .08
-          );
-
-      }
-
-
-      .i121-chart {
-
-        position:relative;
-
-        width:100%;
-
-        height:700px;
-
-        overflow:hidden;
-
-        border-radius:24px;
-
-        border:
-          1px solid
-          #e4dfea;
-
-        background:
-
-          radial-gradient(
-            circle at 50% 45%,
-            rgba(
-              224,
-              210,
-              249,
-              .55
-            ),
-            rgba(
-              246,
-              242,
-              251,
-              .5
-            ) 35%,
-            #fbfafc 78%
-          );
-
-        box-shadow:
-          0
-          18px
-          55px
-          rgba(
-            49,
-            33,
-            73,
-            .08
-          );
-
-      }
-
-
-      .i121-bubble-hit {
-
-        position:absolute;
-
-        padding:0;
-
-        margin:0;
-
-        border:0;
-
-        background:none;
-
-        border-radius:50%;
-
-        transform:
-          translate(
-            -50%,
-            -50%
-          );
-
-        cursor:pointer;
-
-        z-index:2;
-
-        touch-action:manipulation;
-
-      }
-
-
-      .i121-bubble {
-
-        width:100%;
-
-        height:100%;
-
-        border-radius:50%;
-
-        display:flex;
-
-        align-items:center;
-
-        justify-content:center;
-
-        text-align:center;
-
-        border:
-          1.5px solid
-          rgba(
-            255,
-            255,
-            255,
-            .9
-          );
-
-        box-shadow:
-
-          0
-          5px
-          12px
-          rgba(
-            48,
-            30,
-            80,
-            .13
-          ),
-
-          inset
-          0
-          1px
-          0
-          rgba(
-            255,
-            255,
-            255,
-            .5
-          );
-
-        transition:
-
-          transform
-          .16s
-          ease,
-
-          box-shadow
-          .16s
-          ease;
-
-      }
-
-
-      .i121-scheduled {
-
-        background:
-          linear-gradient(
-            145deg,
-            #7545c7,
-            #4e2b94
-          );
-
-      }
-
-
-      .i121-unscheduled {
-
-        background:
-          linear-gradient(
-            145deg,
-            #d9c9f1,
-            #bda5e3
-          );
-
-      }
-
-
-      .i121-bubble-hit:hover
-      .i121-bubble,
-
-      .i121-bubble-hit.selected
-      .i121-bubble {
-
-        transform:scale(1.13);
-
-        box-shadow:
-
-          0
-          10px
-          24px
-          rgba(
-            62,
-            36,
-            105,
-            .27
-          ),
-
-          0
-          0
-          0
-          3px
-          #fff,
-
-          0
-          0
-          0
-          5px
-          rgba(
-            99,
-            56,
-            175,
-            .3
-          );
-
-      }
-
-
-      .i121-label {
-
-        color:#fff;
-
-        padding:3px;
-
-        font-size:10px;
-
-        line-height:1.08;
-
-        font-weight:800;
-
-        text-shadow:
-          0
-          1px
-          3px
-          rgba(
-            0,
-            0,
-            0,
-            .25
-          );
-
-        pointer-events:none;
-
-      }
-
-
-      .i121-unscheduled
-      .i121-label {
-
-        color:#38294d;
-
-        text-shadow:none;
-
-      }
-
-
-      .i121-card {
-
-        position:absolute;
-
-        z-index:100;
-
-        width:310px;
-
-        max-width:
-          calc(
-            100% - 20px
-          );
-
-        padding:18px;
-
-        border-radius:17px;
-
-        color:#fff;
-
-        background:
-          rgba(
-            29,
-            25,
-            38,
-            .97
-          );
-
-        box-shadow:
-          0
-          20px
-          50px
-          rgba(
-            30,
-            20,
-            45,
-            .32
-          );
-
-        border:
-          1px solid
-          rgba(
-            255,
-            255,
-            255,
-            .1
-          );
-
-        opacity:0;
-
-        pointer-events:none;
-
-        transform:
-          translateY(5px)
-          scale(.98);
-
-        transition:.15s ease;
-
-      }
-
-
-      .i121-card.show {
-
-        opacity:1;
-
-        pointer-events:auto;
-
-        transform:
-          translateY(0)
-          scale(1);
-
-      }
-
-
-      .i121-name {
-
-        font-size:20px;
-
-        line-height:1.15;
-
-        font-weight:800;
-
-        margin-bottom:6px;
-
-      }
-
-
-      .i121-speakers {
-
-        color:#d9c8ff;
-
-        font-size:14px;
-
-        font-weight:800;
-
-      }
-
-
-      .i121-share {
-
-        color:#c8c1d0;
-
-        font-size:11px;
-
-        margin-top:3px;
-
-        margin-bottom:12px;
-
-      }
-
-
-      .i121-row {
-
-        border-top:
-          1px solid
-          rgba(
-            255,
-            255,
-            255,
-            .09
-          );
-
-        padding:
-          9px
-          0
-          2px;
-
-      }
-
-
-      .i121-label-small {
-
-        display:block;
-
-        color:#aaa2b5;
-
-        text-transform:uppercase;
-
-        letter-spacing:1px;
-
-        font-size:9px;
-
-        font-weight:800;
-
-        margin-bottom:3px;
-
-      }
-
-
-      .i121-value {
-
-        color:#f8f5fa;
-
-        font-size:12px;
-
-        line-height:1.45;
-
-      }
-
-
-      .i121-status {
-
-        display:inline-block;
-
-        padding:
-          4px
-          8px;
-
-        border-radius:999px;
-
-        font-size:10px;
-
-        font-weight:800;
-
-      }
-
-
-      .i121-status.s {
-
-        background:
-          rgba(
-            116,
-            68,
-            198,
-            .32
-          );
-
-        color:#e8dcff;
-
-      }
-
-
-      .i121-status.u {
-
-        background:
-          rgba(
-            205,
-            188,
-            227,
-            .18
-          );
-
-        color:#eee8f5;
-
-      }
-
-
-      .i121-count {
-
-        position:absolute;
-
-        bottom:14px;
-
-        left:16px;
-
-        z-index:4;
-
-        font-size:10px;
-
-        color:#817a89;
-
-        background:
-          rgba(
-            255,
-            255,
-            255,
-            .72
-          );
-
-        border:
-          1px solid
-          #e1dce7;
-
-        padding:
-          6px
-          9px;
-
-        border-radius:999px;
-
-      }
-
-
-      .i121-legend {
-
-        display:flex;
-
-        justify-content:center;
-
-        gap:22px;
-
-        margin:
-          15px
-          0
-          8px;
-
-        font-size:12px;
-
-        font-weight:700;
-
-        color:#686270;
-
-      }
-
-
-      .i121-dot {
-
-        display:inline-block;
-
-        width:10px;
-
-        height:10px;
-
-        border-radius:50%;
-
-        margin-right:6px;
-
-        vertical-align:-1px;
-
-      }
-
-
-      .i121-dot.s {
-
-        background:#6035b0;
-
-      }
-
-
-      .i121-dot.u {
-
-        background:#c8afe8;
-
-      }
-
-
-      .i121-source {
-
-        max-width:780px;
-
-        margin:auto;
-
-        text-align:center;
-
-        color:#918b98;
-
-        font-size:10px;
-
-        line-height:1.55;
-
-      }
-
-
-      /* ========================================================
-         INFORMATION PILLS
-      ======================================================== */
-
-      .i121-info-section {
-
-        max-width:900px;
-
-        margin:
-          32px
-          auto
-          20px;
-
-        padding:
-          0
-          16px;
-
-      }
-
-
-      .i121-info-buttons {
-
-        display:flex;
-
-        justify-content:center;
-
-        flex-wrap:wrap;
-
-        gap:10px;
-
-        margin-bottom:14px;
-
-      }
-
-
-      .i121-info-button {
-
-        border:
-          1px solid
-          #ddd7e8;
-
-        background:#fff;
-
-        color:#5e35b1;
-
-        border-radius:999px;
-
-        padding:
-          10px
-          18px;
-
-        font-size:13px;
-
-        font-weight:700;
-
-        cursor:pointer;
-
-        transition:
-          .2s ease;
-
-      }
-
-
-      .i121-info-button:hover {
-
-        border-color:#7042c3;
-
-        color:#7042c3;
-
-      }
-
-
-      .i121-info-button.active {
-
-        background:#5e35b1;
-
-        color:#fff;
-
-        border-color:#5e35b1;
-
-        box-shadow:
-          0
-          5px
-          15px
-          rgba(
-            94,
-            53,
-            177,
-            .18
-          );
-
-      }
-
-
-      .i121-info-panel {
-
-        display:none;
-
-        background:#faf8fd;
-
-        border:
-          1px solid
-          #e4dfea;
-
-        border-radius:16px;
-
-        padding:20px;
-
-        margin-bottom:10px;
-
-        color:#5f5968;
-
-        font-size:13px;
-
-        line-height:1.65;
-
-      }
-
-
-      .i121-info-panel.show {
-
-        display:block;
-
-      }
-
-
-      .i121-info-panel strong {
-
-        color:#28242f;
-
-      }
-
-
-      @media(max-width:760px) {
-
-        .i121-chart {
-
-          height:820px;
-
-          border-radius:20px;
-
-        }
-
-
-        .i121-title {
-
-          letter-spacing:-1px;
-
-        }
-
-
-        .i121-label {
-
-          font-size:8px;
-
-        }
-
-      }
-
-
-      @media(max-width:480px) {
-
-        .i121-chart {
-
-          height:900px;
-
-        }
-
-
-        .i121-wrap {
-
-          padding-left:8px;
-
-          padding-right:8px;
-
-        }
-
-
-        .i121-info-button {
-
-          width:100%;
-
-          max-width:360px;
-
-        }
-
-      }
-
-    </style>
-
-
-    <div class="i121-wrap">
-
-
-      <div class="i121-header">
-
-
-        <h1 class="i121-title">
-
-          India’s 121 Languages by
-          Mother-Tongue Speakers
-
-        </h1>
-
-
-        <div class="i121-subtitle">
-
-          Census of India 2011 • Each bubble
-          represents a language. Bubble size
-          reflects the number of reported
-          mother-tongue speakers.
-
-        </div>
-
-
-        <div class="i121-controls">
-
-
-          <button
-            class="i121-filter active"
-            data-filter="all"
-          >
-            All 121
-          </button>
-
-
-          <button
-            class="i121-filter"
-            data-filter="scheduled"
-          >
-            Scheduled
-          </button>
-
-
-          <button
-            class="i121-filter"
-            data-filter="unscheduled"
-          >
-            Unscheduled
-          </button>
-
-
-        </div>
-
-
-      </div>
-
-
-      <input
-        class="i121-search"
-        type="search"
-        placeholder="Search a language..."
-        aria-label="Search a language"
-      >
-
-
-      <div class="i121-chart">
-
-        <div class="i121-count"></div>
-
-        <div class="i121-card"></div>
-
-      </div>
-
-
-      <div class="i121-legend">
-
-        <span>
-
-          <span class="i121-dot s"></span>
-
-          Scheduled
-
-        </span>
-
-
-        <span>
-
-          <span class="i121-dot u"></span>
-
-          Unscheduled
-
-        </span>
-
-      </div>
-
-
-      <div class="i121-source">
-
-        Source: Census of India 2011.
-        Speaker figures represent reported
-        mother tongues. Geographic information
-        indicates principal areas of use and is
-        not an exclusive distribution.
-
-      </div>
-
-
-    </div>
-
-
-    <!-- ==========================================================
-         INFORMATION SECTION
-    =========================================================== -->
-
-    <section class="i121-info-section">
-
-
-      <div class="i121-info-buttons">
-
-
-        <button
-          type="button"
-          class="i121-info-button"
-          data-info="scheduled"
-        >
-          What are Scheduled and
-          Unscheduled Languages?
-        </button>
-
-
-        <button
-          type="button"
-          class="i121-info-button"
-          data-info="source"
-        >
-          What is the source of this data?
-        </button>
-
-
-      </div>
-
-
-      <div
-        id="i121-info-scheduled"
-        class="i121-info-panel"
-      >
-
-        <strong>
-          Scheduled Languages
-        </strong>
-
-        are the 22 languages included in
-        the <strong>Eighth Schedule of the
-        Constitution of India</strong>.
-        These languages have constitutional
-        recognition under India's language
-        framework.
-
-
-        <br><br>
-
-
-        <strong>
-          Unscheduled Languages
-        </strong>
-
-        are languages or mother tongues
-        reported in the Census that are not
-        included in the Eighth Schedule.
-
-
-        <br><br>
-
-
-        The term
-        <strong>“unscheduled”</strong>
-        does not mean that a language is
-        unofficial, unimportant, or without
-        cultural or linguistic significance.
-        India's linguistic diversity extends
-        far beyond the 22 languages included
-        in the Eighth Schedule.
-
-      </div>
-
-
-      <div
-        id="i121-info-source"
-        class="i121-info-panel"
-      >
-
-        <strong>
-          Primary data source:
-        </strong>
-
-        Census of India 2011, Office of the
-        Registrar General & Census
-        Commissioner, India.
-
-
-        <br><br>
-
-
-        The speaker figures represent
-        <strong>reported mother-tongue
-        speakers</strong>.
-
-
-        <br><br>
-
-
-        The visualization contains
-        <strong>121 language records</strong>
-        in the dataset used for this
-        visualization, including the 22
-        Scheduled Languages and other
-        language records.
-
-
-        <br><br>
-
-
-        Bubble size is scaled logarithmically
-        according to the number of reported
-        speakers. It is intended for visual
-        comparison rather than as a precise
-        area-to-population measurement.
-
-
-        <br><br>
-
-
-        Geographic information indicates
-        <strong>principal areas of use</strong>
-        associated with each language in
-        this dataset and should not be
-        interpreted as an exclusive
-        geographic distribution.
-
-
-        <br><br>
-
-
-        <strong>
-          Important note:
-        </strong>
-
-        Population figures and language
-        reporting reflect the methodology
-        and classifications of the
-        <strong>2011 Census</strong>.
-        They should not be interpreted as
-        current population estimates.
-
-      </div>
-
-
-    </section>
-
-
-  `;
-
-
-  /* ============================================================
-     REFERENCES
-  ============================================================ */
+  /* ==========================================================
+     ELEMENTS
+  ========================================================== */
 
   const chart =
-    root.querySelector(
-      ".i121-chart"
-    );
+    document.querySelector(".i121-chart");
 
   const card =
-    root.querySelector(
-      ".i121-card"
-    );
+    document.querySelector(".i121-card");
 
   const search =
-    root.querySelector(
-      ".i121-search"
-    );
+    document.querySelector(".i121-search");
 
   const count =
-    root.querySelector(
-      ".i121-count"
-    );
+    document.querySelector(".i121-count");
 
   const filters =
-    root.querySelectorAll(
-      ".i121-filter"
-    );
+    document.querySelectorAll(".i121-filter");
 
+
+  /* ==========================================================
+     SETTINGS
+  ========================================================== */
 
   let filter = "all";
 
@@ -1498,63 +1044,47 @@
 
   let bubbles = [];
 
-
-  const population =
-    1210854977;
-
+  const population = 1210854977;
 
   const minLog =
     Math.log10(
       Math.min(
-        ...DATA.map(
-          d => d.speakers
-        )
+        ...DATA.map(d => d.speakers)
       )
     );
-
 
   const maxLog =
     Math.log10(
       Math.max(
-        ...DATA.map(
-          d => d.speakers
-        )
+        ...DATA.map(d => d.speakers)
       )
     );
 
 
-  /* ============================================================
-     RADIUS
-  ============================================================ */
+  /* ==========================================================
+     BUBBLE SIZE
+  ========================================================== */
 
   function radius(value) {
 
     const t =
       (
-        Math.log10(value) -
-        minLog
+        Math.log10(value) - minLog
       ) /
       (
-        maxLog -
-        minLog
+        maxLog - minLog
       );
-
 
     return (
       6 +
-      Math.pow(
-        t,
-        .72
-      ) *
-      42
+      Math.pow(t, .72) * 42
     );
-
   }
 
 
-  /* ============================================================
-     FILTERED DATA
-  ============================================================ */
+  /* ==========================================================
+     FILTER DATA
+  ========================================================== */
 
   function filteredData() {
 
@@ -1563,72 +1093,49 @@
         .trim()
         .toLowerCase();
 
+    return DATA.filter(d => {
 
-    return DATA.filter(
-      d => {
-
-        const filterOK =
-          filter === "all" ||
-
-          (
-            filter ===
-            "scheduled" &&
-            d.scheduled
-          ) ||
-
-          (
-            filter ===
-            "unscheduled" &&
-            !d.scheduled
-          );
-
-
-        const searchOK =
-          !q ||
-
-          d.language
-            .toLowerCase()
-            .includes(q) ||
-
-          d.family
-            .toLowerCase()
-            .includes(q) ||
-
-          d.areas
-            .toLowerCase()
-            .includes(q);
-
-
-        return (
-          filterOK &&
-          searchOK
+      const filterOK =
+        filter === "all" ||
+        (
+          filter === "scheduled" &&
+          d.scheduled
+        ) ||
+        (
+          filter === "unscheduled" &&
+          !d.scheduled
         );
 
-      }
-    );
+      const searchOK =
+        !q ||
+        d.language
+          .toLowerCase()
+          .includes(q) ||
+        d.family
+          .toLowerCase()
+          .includes(q) ||
+        d.areas
+          .toLowerCase()
+          .includes(q);
+
+      return filterOK && searchOK;
+
+    });
 
   }
 
 
-  /* ============================================================
-     LAYOUT
-  ============================================================ */
+  /* ==========================================================
+     COLLISION-SAFE LAYOUT
+  ========================================================== */
 
-  function layout(
-    list,
-    w,
-    h
-  ) {
+  function layout(list, w, h) {
 
     const isMobile =
       w < 700;
 
-
     const GAP =
-      isMobile
-        ? 5
-        : 7;
-
+      isMobile ? 5 : 7;
 
     const points =
       list
@@ -1638,76 +1145,64 @@
             b.speakers -
             a.speakers
         )
-        .map(
-          (d,i) => ({
+        .map((d,i) => ({
 
-            data:d,
+          data: d,
 
-            r:
-              radius(
-                d.speakers
-              ),
+          r:
+            radius(
+              d.speakers
+            ),
 
-            x:
-              w * .5,
+          x: w * .5,
 
-            y:
-              h * .5
+          y: h * .5
 
-          })
-        );
+        }));
 
 
-    points.forEach(
-      (p,i) => {
+    /*
+      Initial Fermat spiral.
+    */
 
-        const angle =
-          i *
-          2.3999632297 +
-          (
-            i % 3
-          ) *
-          .08;
+    points.forEach((p,i) => {
 
+      const angle =
+        i *
+        2.3999632297 +
+        (i % 3) * .08;
 
-        const radial =
-          Math.sqrt(i) *
-          (
-            isMobile
-              ? 29
-              : 25
-          );
+      const radial =
+        Math.sqrt(i) *
+        (isMobile ? 29 : 25);
 
+      p.x =
+        w * .5 +
+        Math.cos(angle) *
+        radial;
 
-        p.x =
-          w * .5 +
-          Math.cos(angle) *
-          radial;
+      p.y =
+        h * .46 +
+        Math.sin(angle) *
+        radial *
+        .72;
 
-
-        p.y =
-          h * .46 +
-          Math.sin(angle) *
-          radial *
-          .72;
-
-      }
-    );
+    });
 
 
-    /* Collision resolution */
+    /*
+      Collision resolution.
+    */
 
-    for(
+    for (
       let pass = 0;
       pass < 280;
       pass++
     ) {
 
-      let moved =
-        false;
+      let moved = false;
 
-
-      for(
+      for (
         let i = 0;
         i < points.length;
         i++
@@ -1716,8 +1211,7 @@
         const a =
           points[i];
 
-
-        for(
+        for (
           let j = i + 1;
           j < points.length;
           j++
@@ -1726,16 +1220,11 @@
           const b =
             points[j];
 
-
           let dx =
-            b.x -
-            a.x;
-
+            b.x - a.x;
 
           let dy =
-            b.y -
-            a.y;
-
+            b.y - a.y;
 
           let dist =
             Math.sqrt(
@@ -1743,8 +1232,7 @@
               dy * dy
             );
 
-
-          if(!dist) {
+          if (!dist) {
 
             dx = .01;
             dy = .01;
@@ -1752,57 +1240,46 @@
 
           }
 
-
           const minimum =
             a.r +
             b.r +
             GAP;
 
-
-          if(
-            dist <
-            minimum
+          if (
+            dist < minimum
           ) {
 
             const overlap =
               minimum -
               dist;
 
-
             const nx =
               dx / dist;
 
-
             const ny =
               dy / dist;
-
 
             a.x -=
               nx *
               overlap *
               .51;
 
-
             a.y -=
               ny *
               overlap *
               .51;
-
 
             b.x +=
               nx *
               overlap *
               .51;
 
-
             b.y +=
               ny *
               overlap *
               .51;
 
-
-            moved =
-              true;
+            moved = true;
 
           }
 
@@ -1811,87 +1288,92 @@
       }
 
 
-      points.forEach(
-        p => {
+      /*
+        Keep bubbles inside chart.
+      */
 
-          const margin =
-            p.r + 8;
+      points.forEach(p => {
 
+        const margin =
+          p.r + 8;
 
+        if (
+          p.x < margin
+        )
+          p.x = margin;
+
+        if (
+          p.x >
+          w - margin
+        )
           p.x =
-            Math.max(
-              margin,
-              Math.min(
-                w - margin,
-                p.x
-              )
-            );
+            w - margin;
 
+        if (
+          p.y < margin
+        )
+          p.y = margin;
 
+        if (
+          p.y >
+          h - margin
+        )
           p.y =
-            Math.max(
-              margin,
-              Math.min(
-                h - margin,
-                p.y
-              )
-            );
+            h - margin;
 
-        }
-      );
+      });
 
 
-      points.forEach(
-        p => {
+      /*
+        Gentle central force.
+      */
 
-          const targetX =
-            w * .5;
+      points.forEach(p => {
 
+        const targetX =
+          w * .5;
 
-          const targetY =
-            h * .46;
+        const targetY =
+          h * .46;
 
+        p.x +=
+          (
+            targetX -
+            p.x
+          ) * .0008;
 
-          p.x +=
-            (
-              targetX -
-              p.x
-            ) *
-            .0008;
+        p.y +=
+          (
+            targetY -
+            p.y
+          ) * .0006;
 
-
-          p.y +=
-            (
-              targetY -
-              p.y
-            ) *
-            .0006;
-
-        }
-      );
+      });
 
 
-      if(!moved)
+      if (!moved)
         break;
 
     }
 
 
-    /* Final collision pass */
+    /*
+      Final collision pass.
+    */
 
-    for(
+    for (
       let pass = 0;
       pass < 80;
       pass++
     ) {
 
-      for(
+      for (
         let i = 0;
         i < points.length;
         i++
       ) {
 
-        for(
+        for (
           let j = i + 1;
           j < points.length;
           j++
@@ -1900,70 +1382,54 @@
           const a =
             points[i];
 
-
           const b =
             points[j];
 
-
           let dx =
-            b.x -
-            a.x;
-
+            b.x - a.x;
 
           let dy =
-            b.y -
-            a.y;
-
+            b.y - a.y;
 
           let dist =
             Math.sqrt(
               dx * dx +
               dy * dy
-            ) ||
-            .01;
-
+            ) || .01;
 
           const minimum =
             a.r +
             b.r +
             GAP;
 
-
-          if(
-            dist <
-            minimum
+          if (
+            dist < minimum
           ) {
 
             const push =
               minimum -
               dist;
 
-
             const nx =
               dx / dist;
 
-
             const ny =
               dy / dist;
-
 
             a.x -=
               nx *
               push *
               .5;
 
-
             a.y -=
               ny *
               push *
               .5;
 
-
             b.x +=
               nx *
               push *
               .5;
-
 
             b.y +=
               ny *
@@ -1977,34 +1443,30 @@
       }
 
 
-      points.forEach(
-        p => {
+      points.forEach(p => {
 
-          const m =
-            p.r + 8;
+        const m =
+          p.r + 8;
 
+        p.x =
+          Math.max(
+            m,
+            Math.min(
+              w - m,
+              p.x
+            )
+          );
 
-          p.x =
-            Math.max(
-              m,
-              Math.min(
-                w - m,
-                p.x
-              )
-            );
+        p.y =
+          Math.max(
+            m,
+            Math.min(
+              h - m,
+              p.y
+            )
+          );
 
-
-          p.y =
-            Math.max(
-              m,
-              Math.min(
-                h - m,
-                p.y
-              )
-            );
-
-        }
-      );
+      });
 
     }
 
@@ -2014,19 +1476,14 @@
   }
 
 
-  /* ============================================================
-     SHOW INFO CARD
-  ============================================================ */
+  /* ==========================================================
+     SHOW INFORMATION
+  ========================================================== */
 
-  function showInfo(
-    d,
-    x,
-    y
-  ) {
+  function showInfo(d,x,y) {
 
     active =
       d.language;
-
 
     const share =
       (
@@ -2039,31 +1496,16 @@
     card.innerHTML = `
 
       <div class="i121-name">
-
-        ${escapeHTML(
-          d.language
-        )}
-
+        ${escapeHTML(d.language)}
       </div>
-
 
       <div class="i121-speakers">
-
-        ${formatIndian(
-          d.speakers
-        )}
-        speakers
-
+        ${formatIndian(d.speakers)} speakers
       </div>
-
 
       <div class="i121-share">
-
-        ${share}%
-        of India’s population
-
+        ${share}% of India's population
       </div>
-
 
       <div class="i121-row">
 
@@ -2071,22 +1513,13 @@
           Classification
         </span>
 
-
-        <span
-          class="i121-status
-          ${d.scheduled ? "s" : "u"}"
-        >
-
-          ${
-            d.scheduled
-              ? "Scheduled"
-              : "Unscheduled"
-          }
-
+        <span class="i121-status ${d.scheduled ? "s" : "u"}">
+          ${d.scheduled
+            ? "Scheduled"
+            : "Unscheduled"}
         </span>
 
       </div>
-
 
       <div class="i121-row">
 
@@ -2094,17 +1527,11 @@
           Language family
         </span>
 
-
         <span class="i121-value">
-
-          ${escapeHTML(
-            d.family
-          )}
-
+          ${escapeHTML(d.family)}
         </span>
 
       </div>
-
 
       <div class="i121-row">
 
@@ -2112,13 +1539,8 @@
           Principal areas
         </span>
 
-
         <span class="i121-value">
-
-          ${escapeHTML(
-            d.areas
-          )}
-
+          ${escapeHTML(d.areas)}
         </span>
 
       </div>
@@ -2129,8 +1551,7 @@
     const cw =
       Math.min(
         310,
-        chart.clientWidth -
-        20
+        chart.clientWidth - 20
       );
 
 
@@ -2138,21 +1559,18 @@
       x + 18;
 
 
-    if(
+    if (
       left + cw >
-      chart.clientWidth -
-      10
+      chart.clientWidth - 10
     ) {
 
       left =
-        x -
-        cw -
-        18;
+        x - cw - 18;
 
     }
 
 
-    if(left < 10)
+    if (left < 10)
       left = 10;
 
 
@@ -2163,15 +1581,13 @@
     const ch =
       Math.min(
         390,
-        chart.clientHeight -
-        20
+        chart.clientHeight - 20
       );
 
 
-    if(
+    if (
       top + ch >
-      chart.clientHeight -
-      10
+      chart.clientHeight - 10
     ) {
 
       top =
@@ -2182,13 +1598,12 @@
     }
 
 
-    if(top < 10)
+    if (top < 10)
       top = 10;
 
 
     card.style.left =
       left + "px";
-
 
     card.style.top =
       top + "px";
@@ -2199,51 +1614,45 @@
     );
 
 
-    bubbles.forEach(
-      b => {
+    bubbles.forEach(b => {
 
-        b.el.classList.toggle(
-          "selected",
-          b.data.language ===
-          d.language
-        );
+      b.el.classList.toggle(
+        "selected",
+        b.data.language ===
+        d.language
+      );
 
-      }
-    );
+    });
 
   }
 
 
-  /* ============================================================
-     HIDE INFO
-  ============================================================ */
+  /* ==========================================================
+     HIDE INFORMATION
+  ========================================================== */
 
   function hideInfo() {
 
     active = null;
 
-
     card.classList.remove(
       "show"
     );
 
+    bubbles.forEach(b => {
 
-    bubbles.forEach(
-      b => {
+      b.el.classList.remove(
+        "selected"
+      );
 
-        b.el.classList.remove(
-          "selected"
-        );
-
-      }
-    );
+    });
 
   }
 
 
-  /* ============================================================
+  /* ==========================================================
      RENDER
-  ============================================================ */
+  ========================================================== */
 
   function render() {
 
@@ -2256,8 +1665,7 @@
         ".i121-bubble-hit"
       )
       .forEach(
-        el =>
-          el.remove()
+        el => el.remove()
       );
 
 
@@ -2269,7 +1677,7 @@
       " of 121 languages";
 
 
-    if(!list.length) {
+    if (!list.length) {
 
       hideInfo();
 
@@ -2286,181 +1694,198 @@
       );
 
 
-    positions.forEach(
-      p => {
+    positions.forEach(p => {
 
-        const hitSize =
-          Math.max(
-            p.r * 2 + 12,
-            32
-          );
+      /*
+        Invisible hit target.
+        Makes small bubbles easier to tap.
+      */
 
-
-        const hit =
-          document.createElement(
-            "button"
-          );
-
-
-        hit.type =
-          "button";
-
-
-        hit.className =
-          "i121-bubble-hit";
-
-
-        hit.style.width =
-          hitSize + "px";
-
-
-        hit.style.height =
-          hitSize + "px";
-
-
-        hit.style.left =
-          p.x + "px";
-
-
-        hit.style.top =
-          p.y + "px";
-
-
-        hit.setAttribute(
-          "aria-label",
-          p.data.language +
-          ", " +
-          formatIndian(
-            p.data.speakers
-          ) +
-          " speakers"
+      const hitSize =
+        Math.max(
+          p.r * 2 + 12,
+          32
         );
 
 
-        const bubble =
+      const hit =
+        document.createElement(
+          "button"
+        );
+
+
+      hit.type =
+        "button";
+
+
+      hit.className =
+        "i121-bubble-hit";
+
+
+      hit.style.width =
+        hitSize + "px";
+
+
+      hit.style.height =
+        hitSize + "px";
+
+
+      hit.style.left =
+        p.x + "px";
+
+
+      hit.style.top =
+        p.y + "px";
+
+
+      hit.setAttribute(
+        "aria-label",
+        p.data.language +
+        ", " +
+        formatIndian(
+          p.data.speakers
+        ) +
+        " speakers"
+      );
+
+
+      const bubble =
+        document.createElement(
+          "div"
+        );
+
+
+      bubble.className =
+        "i121-bubble " +
+        (
+          p.data.scheduled
+            ? "i121-scheduled"
+            : "i121-unscheduled"
+        );
+
+
+      bubble.style.width =
+        p.r * 2 + "px";
+
+
+      bubble.style.height =
+        p.r * 2 + "px";
+
+
+      /*
+        Labels only on larger bubbles.
+      */
+
+      if (p.r >= 20) {
+
+        const label =
           document.createElement(
-            "div"
+            "span"
           );
 
+        label.className =
+          "i121-label";
 
-        bubble.className =
-          "i121-bubble " +
-          (
-            p.data.scheduled
-              ? "i121-scheduled"
-              : "i121-unscheduled"
-          );
+        label.textContent =
+          p.data.language;
 
+        bubble.appendChild(
+          label
+        );
 
-        bubble.style.width =
-          p.r * 2 +
-          "px";
+      }
 
 
-        bubble.style.height =
-          p.r * 2 +
-          "px";
+      hit.appendChild(
+        bubble
+      );
 
 
-        if(p.r >= 20) {
+      chart.appendChild(
+        hit
+      );
 
-          const label =
-            document.createElement(
-              "span"
+
+      /*
+        Desktop hover.
+      */
+
+      hit.addEventListener(
+        "mouseenter",
+        () => {
+
+          if (
+            window.matchMedia(
+              "(hover:hover)"
+            ).matches
+          ) {
+
+            showInfo(
+              p.data,
+              p.x,
+              p.y
             );
 
+          }
 
-          label.className =
-            "i121-label";
-
-
-          label.textContent =
-            p.data.language;
+        }
+      );
 
 
-          bubble.appendChild(
-            label
+      /*
+        Keyboard accessibility.
+      */
+
+      hit.addEventListener(
+        "focus",
+        () => {
+
+          showInfo(
+            p.data,
+            p.x,
+            p.y
           );
 
         }
+      );
 
 
-        hit.appendChild(
-          bubble
-        );
+      /*
+        Mobile tap / desktop click.
+      */
+
+      hit.addEventListener(
+        "click",
+        e => {
+
+          e.stopPropagation();
+
+          showInfo(
+            p.data,
+            p.x,
+            p.y
+          );
+
+        }
+      );
 
 
-        chart.appendChild(
-          hit
-        );
+      bubbles.push({
+
+        el: hit,
+
+        data: p.data
+
+      });
+
+    });
 
 
-        hit.addEventListener(
-          "mouseenter",
-          () => {
+    /*
+      Restore selected bubble.
+    */
 
-            if(
-              window.matchMedia(
-                "(hover:hover)"
-              ).matches
-            ) {
-
-              showInfo(
-                p.data,
-                p.x,
-                p.y
-              );
-
-            }
-
-          }
-        );
-
-
-        hit.addEventListener(
-          "focus",
-          () => {
-
-            showInfo(
-              p.data,
-              p.x,
-              p.y
-            );
-
-          }
-        );
-
-
-        hit.addEventListener(
-          "click",
-          e => {
-
-            e.stopPropagation();
-
-
-            showInfo(
-              p.data,
-              p.x,
-              p.y
-            );
-
-          }
-        );
-
-
-        bubbles.push({
-
-          el:hit,
-
-          data:p.data
-
-        });
-
-      }
-    );
-
-
-    if(active) {
+    if (active) {
 
       const found =
         bubbles.find(
@@ -2469,8 +1894,7 @@
             active
         );
 
-
-      if(found) {
+      if (found) {
 
         found.el.classList.add(
           "selected"
@@ -2483,13 +1907,11 @@
   }
 
 
-  /* ============================================================
-     FORMAT INDIAN NUMBERS
-  ============================================================ */
+  /* ==========================================================
+     NUMBER FORMAT
+  ========================================================== */
 
-  function formatIndian(
-    number
-  ) {
+  function formatIndian(number) {
 
     return new Intl.NumberFormat(
       "en-IN"
@@ -2498,36 +1920,29 @@
   }
 
 
-  /* ============================================================
-     ESCAPE HTML
-  ============================================================ */
+  /* ==========================================================
+     HTML ESCAPE
+  ========================================================== */
 
-  function escapeHTML(
-    value
-  ) {
+  function escapeHTML(value) {
 
     return String(value)
-
       .replace(
         /&/g,
         "&amp;"
       )
-
       .replace(
         /</g,
         "&lt;"
       )
-
       .replace(
         />/g,
         "&gt;"
       )
-
       .replace(
         /"/g,
         "&quot;"
       )
-
       .replace(
         /'/g,
         "&#039;"
@@ -2536,48 +1951,47 @@
   }
 
 
-  /* ============================================================
+  /* ==========================================================
      FILTER BUTTONS
-  ============================================================ */
+  ========================================================== */
 
-  filters.forEach(
-    btn => {
+  filters.forEach(btn => {
 
-      btn.addEventListener(
-        "click",
-        () => {
+    btn.addEventListener(
+      "click",
+      () => {
 
-          filters.forEach(
-            b =>
-              b.classList.remove(
-                "active"
-              )
-          );
-
-
-          btn.classList.add(
-            "active"
-          );
+        filters.forEach(
+          b =>
+            b.classList.remove(
+              "active"
+            )
+        );
 
 
-          filter =
-            btn.dataset.filter;
+        btn.classList.add(
+          "active"
+        );
 
 
-          hideInfo();
-
-          render();
-
-        }
-      );
-
-    }
-  );
+        filter =
+          btn.dataset.filter;
 
 
-  /* ============================================================
+        hideInfo();
+
+
+        render();
+
+      }
+    );
+
+  });
+
+
+  /* ==========================================================
      SEARCH
-  ============================================================ */
+  ========================================================== */
 
   search.addEventListener(
     "input",
@@ -2591,15 +2005,15 @@
   );
 
 
-  /* ============================================================
-     CLOSE CARD
-  ============================================================ */
+  /* ==========================================================
+     CLICK OUTSIDE CARD
+  ========================================================== */
 
   chart.addEventListener(
     "click",
     e => {
 
-      if(
+      if (
         !e.target.closest(
           ".i121-bubble-hit"
         ) &&
@@ -2616,87 +2030,9 @@
   );
 
 
-  /* ============================================================
-     INFORMATION PILLS
-  ============================================================ */
-
-  const infoButtons =
-    root.querySelectorAll(
-      ".i121-info-button"
-    );
-
-
-  infoButtons.forEach(
-    button => {
-
-      button.addEventListener(
-        "click",
-        () => {
-
-          const type =
-            button.dataset.info;
-
-
-          const panel =
-            root.querySelector(
-              "#i121-info-" +
-              type
-            );
-
-
-          const alreadyOpen =
-            panel.classList.contains(
-              "show"
-            );
-
-
-          root
-            .querySelectorAll(
-              ".i121-info-panel"
-            )
-            .forEach(
-              p =>
-                p.classList.remove(
-                  "show"
-                )
-            );
-
-
-          root
-            .querySelectorAll(
-              ".i121-info-button"
-            )
-            .forEach(
-              b =>
-                b.classList.remove(
-                  "active"
-                )
-            );
-
-
-          if(!alreadyOpen) {
-
-            panel.classList.add(
-              "show"
-            );
-
-
-            button.classList.add(
-              "active"
-            );
-
-          }
-
-        }
-      );
-
-    }
-  );
-
-
-  /* ============================================================
+  /* ==========================================================
      RESPONSIVE RESIZE
-  ============================================================ */
+  ========================================================== */
 
   window.addEventListener(
     "resize",
@@ -2705,7 +2041,6 @@
       clearTimeout(
         window.__i121Resize
       );
-
 
       window.__i121Resize =
         setTimeout(
@@ -2717,18 +2052,15 @@
   );
 
 
-  /* ============================================================
+  /* ==========================================================
      INITIAL RENDER
-  ============================================================ */
+  ========================================================== */
 
   render();
-
 
 })();
 
 </script>
 
-
 </body>
-
 </html>
