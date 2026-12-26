@@ -57,32 +57,17 @@
   }
 
 
-  function formatPercent(value, decimals) {
-    const number = Number(value);
+function formatPercent(value, decimals) {
+  const number = Number(value);
 
-    if (!Number.isFinite(number)) {
-      return "0%";
-    }
-
-    return number.toFixed(
-      decimals === undefined ? 1 : decimals
-    ) + "%";
+  if (!Number.isFinite(number)) {
+    return "0.00000%";
   }
 
-
-  /*
-   * State-share answers need enough precision to remain distinct.
-   * Build four unique displayed values AFTER rounding, not before it.
-   */
-  function createPercentOptions(value) {
-    const answer = formatPercent(value, 5);
-    const options = [answer];
-    const seen = new Set(options);
-    const offsets = [
-      0.01, -0.01, 0.05, -0.05,
-      0.1, -0.1, 0.5, -0.5,
-      1.5, -1.5, 3, -3
-    ];
+  return number.toFixed(
+    decimals === undefined ? 5 : decimals
+  ) + "%";
+}
 
     offsets.forEach(function (offset) {
       if (options.length >= 4) return;
@@ -916,76 +901,6 @@
               );
             }
           );
-
-
-        /* --------------------------------------------------------
-           State population share
-           -------------------------------------------------------- */
-
-        sorted
-          .filter(
-            function (language) {
-              return Number.isFinite(
-                Number(
-                  language.statePct
-                )
-              );
-            }
-          )
-          .slice(
-            0,
-            40
-          )
-          .forEach(
-            function (language) {
-
-              const value =
-                Number(
-                  language.statePct
-                );
-
-
-              const answer =
-                formatPercent(
-                  value,
-                  5
-                );
-
-
-              questions.push(
-                makeQuestion(
-                  "state-share-" +
-                    stateId +
-                    "-" +
-                    language.name,
-
-                  "medium",
-
-                  "What is the approximate " +
-                    "state-population share shown " +
-                    "for " +
-                    language.name +
-                    " in " +
-                    stateName +
-                    "?",
-
-                  answer,
-
-                  createPercentOptions(value),
-
-                  language.name +
-                    " is shown at " +
-                    answer +
-                    " of " +
-                    stateName +
-                    "'s population in the supplied C-16 extract.",
-
-                  "State population share"
-                )
-              );
-            }
-          );
-
 
         /* --------------------------------------------------------
            Rural / Urban
