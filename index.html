@@ -1989,7 +1989,8 @@ body{
   padding: 17px 18px;
   border: 2px solid transparent;
   border-radius: 16px;
-  background: #f5f1ff;
+  background: #eee8ff;
+  border-color: #d9cbff;
   color: #44345d;
   text-align: left;
   font-size: 14px;
@@ -1999,25 +2000,6 @@ body{
   transition: transform .18s ease, box-shadow .18s ease;
 }
 
-.i121-quiz-option:nth-child(4n+1) {
-  background: #eee8ff;
-  border-color: #d9cbff;
-}
-
-.i121-quiz-option:nth-child(4n+2) {
-  background: #e8f3ff;
-  border-color: #c7e2fb;
-}
-
-.i121-quiz-option:nth-child(4n+3) {
-  background: #e5f7f2;
-  border-color: #bce9dc;
-}
-
-.i121-quiz-option:nth-child(4n+4) {
-  background: #fff1df;
-  border-color: #f7d9b1;
-}
 
 .i121-quiz-option:hover:not(:disabled) {
   transform: translateY(-3px);
@@ -2034,7 +2016,7 @@ body{
   border-color: #27a66b !important;
   color: #176b45;
   box-shadow: 0 0 0 3px rgba(39, 166, 107, .13);
-  animation: arenaCorrect .35s ease;
+  animation: arenaCorrectPulse 1.1s ease-in-out infinite;
 }
 
 .i121-quiz-option.wrong {
@@ -2042,6 +2024,18 @@ body{
   border-color: var(--arena-coral) !important;
   color: #a32e48;
   animation: arenaWrong .35s ease;
+}
+
+
+@keyframes arenaCorrectPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(39, 166, 107, .13);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(39, 166, 107, .22);
+    transform: scale(1.015);
+  }
 }
 
 @keyframes arenaCorrect {
