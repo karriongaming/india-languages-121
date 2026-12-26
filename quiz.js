@@ -70,6 +70,53 @@
   }
 
 
+  /*
+   * State-share answers need enough precision to remain distinct.
+   * Build four unique displayed values AFTER rounding, not before it.
+   */
+  function createPercentOptions(value) {
+    const answer = formatPercent(value, 5);
+    const options = [answer];
+    const seen = new Set(options);
+    const offsets = [
+      0.01, -0.01, 0.05, -0.05,
+      0.1, -0.1, 0.5, -0.5,
+      1.5, -1.5, 3, -3
+    ];
+
+    offsets.forEach(function (offset) {
+      if (options.length >= 4) return;
+
+      const candidateValue = Math.min(
+        100,
+        Math.max(0, Number(value) + offset)
+      );
+      const candidate = formatPercent(candidateValue, 5);
+
+      if (!seen.has(candidate)) {
+        seen.add(candidate);
+        options.push(candidate);
+      }
+    });
+
+    /* Extremely unusual edge cases: fill with tiny distinct steps. */
+    let step = 0.00001;
+    while (options.length < 4 && step < 1) {
+      const candidate = formatPercent(
+        Math.min(100, Math.max(0, Number(value) + step)),
+        5
+      );
+      if (!seen.has(candidate)) {
+        seen.add(candidate);
+        options.push(candidate);
+      }
+      step += 0.00001;
+    }
+
+    return shuffle(options);
+  }
+
+
   function shuffle(array) {
     const result = array.slice();
 
@@ -901,7 +948,7 @@
               const answer =
                 formatPercent(
                   value,
-                  1
+                  5
                 );
 
 
@@ -924,24 +971,7 @@
 
                   answer,
 
-                  shuffle([
-                    answer,
-                    formatPercent(
-                      value + 1.5,
-                      1
-                    ),
-                    formatPercent(
-                      Math.max(
-                        0,
-                        value - 1.5
-                      ),
-                      1
-                    ),
-                    formatPercent(
-                      value + 3,
-                      1
-                    )
-                  ]),
+                  createPercentOptions(value),
 
                   language.name +
                     " is shown at " +
